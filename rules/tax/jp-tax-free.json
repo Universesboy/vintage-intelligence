@@ -1,0 +1,20 @@
+{
+  "id": "jp-tax-free-refund-2026",
+  "effective_from": "2026-11-01",
+  "verified_at": "2026-12-09",
+  "consumption_tax_rate": 0.10,
+  "min_purchase_excl_tax_jpy_same_store_same_day": 5000,
+  "refund_timing": "after export confirmation at departure (customs terminal or Visit Japan Web); within 90 days of purchase",
+  "refund_agent_fee_rate": null,
+  "notes": [
+    "Shop price is paid tax-inclusive; consumption tax is refunded after departure.",
+    "All items on one receipt must be carried out at departure, otherwise the whole receipt is ineligible.",
+    "Refund agent fees are not stated on the official page; null means unknown (shown as 'fee unknown' in reports).",
+    "Eligibility depends on the shop being a registered tax-free shop and the buyer being an eligible purchaser."
+  ],
+  "sources": [
+    { "url": "https://www.mlit.go.jp/kankocho/tax-free/page01_000001_00028.html", "publisher": "Japan Tourism Agency", "accessed": "2026-12-09",
+      "quote": "Purchases of JPY 5,000 or more (excluding tax) per day at the same store; refund issued after export is confirmed at departure." }
+  ],
+  "unverified": ["refund agent fee rate", "whether a given used-watch shop is a registered tax-free shop (ask the shop)"]
+}

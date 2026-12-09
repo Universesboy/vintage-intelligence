@@ -1,0 +1,41 @@
+{
+  "id": "ca-customs-watches-2026",
+  "effective_from": "2026-01-01",
+  "verified_at": "2026-12-09",
+  "tariff_items": ["9101.21.00", "9101.29.00", "9102.11.00", "9102.21.00", "9102.29.00"],
+  "mfn_rate": 0.05,
+  "preferential_free_by_origin": {
+    "JP": "CPTPT",
+    "CH": "SLT",
+    "LI": "SLT",
+    "US": "UST",
+    "DE": "CEUT",
+    "GB": "UKT"
+  },
+  "mfn_only_origins_examples": ["HK", "CN"],
+  "personal_exemption_cad": { "under_24h": 0, "24_to_48h": 200, "48h_plus": 800 },
+  "exemption_rule": "24-48h: if goods exceed CAD 200, duty and taxes apply to the ENTIRE amount. 48h+: duty and taxes apply only to the amount over CAD 800.",
+  "gst_hst_by_province": {
+    "AB": 0.05, "BC": 0.05, "MB": 0.05, "NB": 0.15, "NL": 0.15, "NS": 0.14, "NT": 0.05,
+    "NU": 0.05, "ON": 0.13, "PE": 0.15, "QC": 0.05, "SK": 0.05, "YT": 0.05
+  },
+  "notes": [
+    "Duty depends on country of ORIGIN, not country of purchase: a Swiss watch bought in Japan uses SLT (free), not CPTPT.",
+    "Preferential (free) treatment may require proof of origin; if not accepted, MFN 5% applies. Reports show both.",
+    "Provincial PST collected by CBSA in some provinces is not modelled yet (verify per province).",
+    "Tax base: GST/HST is assumed to apply to (value over exemption + duty); CBSA page does not state the base explicitly."
+  ],
+  "sources": [
+    { "url": "https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/2026/html/00/ch91-eng.html", "publisher": "CBSA", "accessed": "2026-12-09",
+      "quote": "9102.21.00 ... MFN 5% ... Free under CCCT, LDCT, UST, MXT, CIAT, CT, CRT, IT, NT, SLT, PT, COLT, JT, PAT, HNT, KRT, CEUT, UAT, CPTPT, UKT" },
+    { "url": "https://www.cbsa-asfc.gc.ca/trade-commerce/tariff-tarif/2026/html/countries-pays-eng.html", "publisher": "CBSA", "accessed": "2026-12-09",
+      "quote": "Switzerland: MFN, SLT; Japan: MFN, CPTPT; Hong Kong: MFN" },
+    { "url": "https://travel.gc.ca/returning/customs/personal-exemptions", "publisher": "Government of Canada", "accessed": "2026-12-09",
+      "quote": "24 to 48 hours: up to CAN$200 ... 48 hours or more: up to CAN$800" },
+    { "url": "https://www.cbsa-asfc.gc.ca/travel-voyage/declare-eng.html", "publisher": "CBSA", "accessed": "2026-12-09",
+      "quote": "duties and taxes are applicable only on amount of the imported goods that exceeds CAN$800" },
+    { "url": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html", "publisher": "CRA", "accessed": "2026-12-09",
+      "quote": "Nova Scotia 14% HST from April 1, 2025; Ontario 13%; NB/NL/PE 15%; others 5% GST" }
+  ],
+  "unverified": ["GST/HST tax base on personal imports", "proof-of-origin requirement for travellers", "PST collection by CBSA per province", "CBSA exchange rate vs ECB difference"]
+}
