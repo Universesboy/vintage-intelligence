@@ -23,7 +23,7 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 const ebay: EbayCreds | null = process.env.EBAY_CLIENT_ID && process.env.EBAY_CLIENT_SECRET
   ? { clientId: process.env.EBAY_CLIENT_ID, clientSecret: process.env.EBAY_CLIENT_SECRET } : null;
 const rakuten: RakutenCreds | null = process.env.RAKUTEN_APP_ID && process.env.RAKUTEN_ACCESS_KEY
-  ? { applicationId: process.env.RAKUTEN_APP_ID, accessKey: process.env.RAKUTEN_ACCESS_KEY } : null;
+  ? { applicationId: process.env.RAKUTEN_APP_ID, accessKey: process.env.RAKUTEN_ACCESS_KEY, referer: process.env.RAKUTEN_REFERER } : null;
 const LIMIT_REFS = Number(process.env.PROBE_LIMIT ?? PROBE_REFS.length);
 
 interface Row { ref: ProbeRef; obs: Array<PriceObservation & { level: MatchLevel; reasons: string[] }>; errors: string[] }

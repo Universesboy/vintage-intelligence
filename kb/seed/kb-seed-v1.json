@@ -1,0 +1,1724 @@
+{
+ "sources": [
+  {
+   "id": "src-bernard-serials",
+   "title": "Rolex Serial Number Production Dates",
+   "url": "https://www.bernardwatch.com/Rolex-serial-numbers",
+   "publisher": "Bernard Watch",
+   "kind": "dealer",
+   "accessed_at": "2026-12-09"
+  },
+  {
+   "id": "src-bobs-serials",
+   "title": "Rolex Serial Numbers",
+   "url": "https://www.bobswatches.com/rolex-serial-numbers",
+   "publisher": "Bob's Watches",
+   "kind": "dealer",
+   "accessed_at": "2026-12-09"
+  },
+  {
+   "id": "src-bobs-5512-5513",
+   "title": "Vintage Submariners Reference 5512 & 5513",
+   "url": "https://www.bobswatches.com/rolex-blog/watch-review/vintage-submariners-reference-5512-5513.html",
+   "publisher": "Bob's Watches",
+   "kind": "dealer",
+   "accessed_at": "2026-12-09"
+  },
+  {
+   "id": "src-bobs-145012-145022",
+   "title": "Omega Speedmaster 145.012 vs 145.022",
+   "url": "https://bobswatches.com/rolex-blog/resources/omega-speedmaster-145012-vs-145022.html",
+   "publisher": "Bob's Watches",
+   "kind": "dealer",
+   "accessed_at": "2026-12-09"
+  }
+ ],
+ "brands": [
+  {
+   "id": "rolex",
+   "name": "Rolex",
+   "country": "CH"
+  },
+  {
+   "id": "omega",
+   "name": "Omega",
+   "country": "CH"
+  }
+ ],
+ "families": [
+  {
+   "id": "rolex-submariner",
+   "brand_id": "rolex",
+   "name": "Submariner",
+   "tier": "A"
+  },
+  {
+   "id": "omega-speedmaster",
+   "brand_id": "omega",
+   "name": "Speedmaster",
+   "tier": "A"
+  }
+ ],
+ "references": [
+  {
+   "id": "rolex-5512",
+   "family_id": "rolex-submariner",
+   "ref_no": "5512",
+   "year_from": 1959,
+   "year_to": 1980,
+   "caliber": "1530 / 1560 / 1570",
+   "origin_country": "CH",
+   "notes": "Source wording conflicts on end year (1980 vs ~1979); stored as wider range."
+  },
+  {
+   "id": "rolex-5513",
+   "family_id": "rolex-submariner",
+   "ref_no": "5513",
+   "year_from": 1962,
+   "year_to": 1990,
+   "caliber": "1530 / 1520",
+   "origin_country": "CH",
+   "notes": "Source gives 1989 in key features and 'until 1990' elsewhere; stored as wider range."
+  },
+  {
+   "id": "omega-145.012",
+   "family_id": "omega-speedmaster",
+   "ref_no": "145.012",
+   "year_from": 1967,
+   "year_to": 1969,
+   "caliber": "321",
+   "origin_country": "CH",
+   "notes": "'from 1967 until 1968', a few delivered in 1969."
+  },
+  {
+   "id": "omega-145.022",
+   "family_id": "omega-speedmaster",
+   "ref_no": "145.022",
+   "year_from": 1968,
+   "year_to": 1981,
+   "caliber": "861",
+   "origin_country": "CH",
+   "notes": "Sub-refs -68/-69/-71/-74/-76/-78; years per sub-ref not yet sourced."
+  },
+  {
+   "id": "omega-145.0022",
+   "family_id": "omega-speedmaster",
+   "ref_no": "145.0022",
+   "year_from": 1981,
+   "year_to": 1988,
+   "caliber": "861",
+   "origin_country": "CH",
+   "notes": ""
+  }
+ ],
+ "serial_map": [
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1951",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "709249",
+   "year": 1951,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1952",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "726639",
+   "year": 1952,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1953",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "793930",
+   "year": 1953,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1955",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "30634",
+   "year": 1955,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1956",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "139400",
+   "year": 1956,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1957",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "216821",
+   "year": 1957,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1958",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "353343",
+   "year": 1958,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1959",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "399XXX",
+   "year": 1959,
+   "source_id": "src-bernard-serials",
+   "approx": 1
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1960",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "511687",
+   "year": 1960,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1961",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "6469XX",
+   "year": 1961,
+   "source_id": "src-bernard-serials",
+   "approx": 1
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1962",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "763663",
+   "year": 1962,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1963",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "95XXXX",
+   "year": 1963,
+   "source_id": "src-bernard-serials",
+   "approx": 1
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1964",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "997436",
+   "year": 1964,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1965",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "1193XXX",
+   "year": 1965,
+   "source_id": "src-bernard-serials",
+   "approx": 1
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1966",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "1289727",
+   "year": 1966,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1967",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "1554XXX",
+   "year": 1967,
+   "source_id": "src-bernard-serials",
+   "approx": 1
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1968",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "1720977",
+   "year": 1968,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1969",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "2060XXX",
+   "year": 1969,
+   "source_id": "src-bernard-serials",
+   "approx": 1
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1970",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "242XXXX",
+   "year": 1970,
+   "source_id": "src-bernard-serials",
+   "approx": 1
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1971",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "2728XXX",
+   "year": 1971,
+   "source_id": "src-bernard-serials",
+   "approx": 1
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1972",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "305XXXX",
+   "year": 1972,
+   "source_id": "src-bernard-serials",
+   "approx": 1
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1973",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "3523678",
+   "year": 1973,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1974",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "3761535",
+   "year": 1974,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1975",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "3886050",
+   "year": 1975,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1976",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "4155863",
+   "year": 1976,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1977",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "5008000",
+   "year": 1977,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1978",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "5238376",
+   "year": 1978,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1979",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "5952834",
+   "year": 1979,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1980",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "6434000",
+   "year": 1980,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1981",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "6594XXX",
+   "year": 1981,
+   "source_id": "src-bernard-serials",
+   "approx": 1
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1982",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "7129351",
+   "year": 1982,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1983",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "7862000",
+   "year": 1983,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1984",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "8338000",
+   "year": 1984,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1985",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "8624000",
+   "year": 1985,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1986",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "9290000",
+   "year": 1986,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bernard-serials-1987",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "9863279",
+   "year": 1987,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bernard-serials-1989",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "L000001",
+   "year": 1989,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bernard-serials-1990",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "E000001",
+   "year": 1990,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bernard-serials-1991",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "N000001",
+   "year": 1991,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bernard-serials-1992",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "C000001",
+   "year": 1992,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bernard-serials-1993",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "S000001",
+   "year": 1993,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bernard-serials-1995",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "T000001",
+   "year": 1995,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bernard-serials-1997",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "U000001",
+   "year": 1997,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bernard-serials-1999",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "A000001",
+   "year": 1999,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bernard-serials-2000",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "P000001",
+   "year": 2000,
+   "source_id": "src-bernard-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1951",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "709249",
+   "year": 1951,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1952",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "726639",
+   "year": 1952,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1953",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "855726",
+   "year": 1953,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1954",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "23000",
+   "year": 1954,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1955",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "97000",
+   "year": 1955,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1956",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "133061",
+   "year": 1956,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1957",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "224000",
+   "year": 1957,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1958",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "328000",
+   "year": 1958,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1959",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "399453",
+   "year": 1959,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1960",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "516000",
+   "year": 1960,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1961",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "643153",
+   "year": 1961,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1962",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "744000",
+   "year": 1962,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1963",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "824000",
+   "year": 1963,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1964",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "1008889",
+   "year": 1964,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1965",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "1100000",
+   "year": 1965,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1966",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "1200000",
+   "year": 1966,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1967",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "1538435",
+   "year": 1967,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1968",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "1752000",
+   "year": 1968,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1969",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "1900000",
+   "year": 1969,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1970",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "2241882",
+   "year": 1970,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1971",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "2589295",
+   "year": 1971,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1972",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "2890459",
+   "year": 1972,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1973",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "3200268",
+   "year": 1973,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1974",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "3567927",
+   "year": 1974,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1975",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "3862196",
+   "year": 1975,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1976",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "4115299",
+   "year": 1976,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1977",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "5008000",
+   "year": 1977,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1978",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "5000000",
+   "year": 1978,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1979",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "5737030",
+   "year": 1979,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1980",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "6434000",
+   "year": 1980,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1981",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "6520870",
+   "year": 1981,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1982",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "7100000",
+   "year": 1982,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1983",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "7400000",
+   "year": 1983,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1984",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "8070022",
+   "year": 1984,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1985",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "8614000",
+   "year": 1985,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1986",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "8900000",
+   "year": 1986,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_numeric-src-bobs-serials-1987",
+   "brand_id": "rolex",
+   "kind": "case_serial_numeric",
+   "serial_start": "9400000",
+   "year": 1987,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1987",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "R000001",
+   "year": 1987,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1988",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "R598200",
+   "year": 1988,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1989",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "L980000",
+   "year": 1989,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1990",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "E000001",
+   "year": 1990,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1991",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "N000001",
+   "year": 1991,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1992",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "C000001",
+   "year": 1992,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1993",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "S000001",
+   "year": 1993,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1994",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "S860880",
+   "year": 1994,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1995",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "W000001",
+   "year": 1995,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1996",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "T000001",
+   "year": 1996,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1997",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "U000001",
+   "year": 1997,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1998",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "U932144",
+   "year": 1998,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-1999",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "A000001",
+   "year": 1999,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  },
+  {
+   "id": "rolex-case_serial_letter-src-bobs-serials-2000",
+   "brand_id": "rolex",
+   "kind": "case_serial_letter",
+   "serial_start": "P000001",
+   "year": 2000,
+   "source_id": "src-bobs-serials",
+   "approx": 0
+  }
+ ],
+ "citations": [
+  {
+   "row_table": "reference",
+   "row_id": "rolex-5512",
+   "source_id": "src-bobs-5512-5513",
+   "field": "years",
+   "quote": "Production Years: 1959 – 1980 / Produced from 1959 until about 1979"
+  },
+  {
+   "row_table": "reference",
+   "row_id": "rolex-5512",
+   "source_id": "src-bobs-5512-5513",
+   "field": "caliber",
+   "quote": "1530 (non-chronometer, very early models), 1560, or 1570"
+  },
+  {
+   "row_table": "reference",
+   "row_id": "rolex-5513",
+   "source_id": "src-bobs-5512-5513",
+   "field": "years",
+   "quote": "Production Years: 1962 – 1989 / produced until 1990"
+  },
+  {
+   "row_table": "reference",
+   "row_id": "rolex-5513",
+   "source_id": "src-bobs-5512-5513",
+   "field": "caliber",
+   "quote": "1530 or 1520"
+  },
+  {
+   "row_table": "reference",
+   "row_id": "omega-145.012",
+   "source_id": "src-bobs-145012-145022",
+   "field": "years",
+   "quote": "from 1967 until 1968"
+  },
+  {
+   "row_table": "reference",
+   "row_id": "omega-145.012",
+   "source_id": "src-bobs-145012-145022",
+   "field": "caliber",
+   "quote": "the last Speedmaster to have Caliber 321"
+  },
+  {
+   "row_table": "reference",
+   "row_id": "omega-145.022",
+   "source_id": "src-bobs-145012-145022",
+   "field": "years",
+   "quote": "remained in production until 1981"
+  },
+  {
+   "row_table": "reference",
+   "row_id": "omega-145.022",
+   "source_id": "src-bobs-145012-145022",
+   "field": "caliber",
+   "quote": "the first to come equipped with Caliber 861"
+  },
+  {
+   "row_table": "reference",
+   "row_id": "omega-145.0022",
+   "source_id": "src-bobs-145012-145022",
+   "field": "years",
+   "quote": "became the 145.0022 ... stayed in the catalog until 1988"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1951",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1951: 709249"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1952",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1952: 726639"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1953",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1953: 793930"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1955",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1955: 30634"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1956",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1956: 139400"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1957",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1957: 216821"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1958",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1958: 353343"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1959",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1959: 399XXX"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1960",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1960: 511687"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1961",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1961: 6469XX"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1962",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1962: 763663"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1963",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1963: 95XXXX"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1964",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1964: 997436"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1965",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1965: 1193XXX"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1966",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1966: 1289727"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1967",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1967: 1554XXX"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1968",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1968: 1720977"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1969",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1969: 2060XXX"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1970",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1970: 242XXXX"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1971",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1971: 2728XXX"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1972",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1972: 305XXXX"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1973",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1973: 3523678"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1974",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1974: 3761535"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1975",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1975: 3886050"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1976",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1976: 4155863"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1977",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1977: 5008000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1978",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1978: 5238376"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1979",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1979: 5952834"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1980",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1980: 6434000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1981",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1981: 6594XXX"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1982",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1982: 7129351"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1983",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1983: 7862000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1984",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1984: 8338000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1985",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1985: 8624000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1986",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1986: 9290000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bernard-serials-1987",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1987: 9863279"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bernard-serials-1989",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1989: L000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bernard-serials-1990",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1990: E000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bernard-serials-1991",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1991: N000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bernard-serials-1992",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1992: C000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bernard-serials-1993",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1993: S000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bernard-serials-1995",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1995: T000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bernard-serials-1997",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1997: U000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bernard-serials-1999",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "1999: A000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bernard-serials-2000",
+   "source_id": "src-bernard-serials",
+   "field": "serial_start",
+   "quote": "2000: P000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1951",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1951: 709249"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1952",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1952: 726639"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1953",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1953: 855726"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1954",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1954: 23000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1955",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1955: 97000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1956",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1956: 133061"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1957",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1957: 224000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1958",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1958: 328000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1959",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1959: 399453"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1960",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1960: 516000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1961",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1961: 643153"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1962",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1962: 744000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1963",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1963: 824000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1964",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1964: 1008889"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1965",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1965: 1100000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1966",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1966: 1200000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1967",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1967: 1538435"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1968",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1968: 1752000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1969",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1969: 1900000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1970",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1970: 2241882"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1971",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1971: 2589295"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1972",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1972: 2890459"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1973",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1973: 3200268"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1974",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1974: 3567927"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1975",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1975: 3862196"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1976",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1976: 4115299"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1977",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1977: 5008000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1978",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1978: 5000000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1979",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1979: 5737030"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1980",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1980: 6434000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1981",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1981: 6520870"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1982",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1982: 7100000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1983",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1983: 7400000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1984",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1984: 8070022"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1985",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1985: 8614000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1986",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1986: 8900000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_numeric-src-bobs-serials-1987",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1987: 9400000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1987",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1987: R000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1988",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1988: R598200"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1989",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1989: L980000"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1990",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1990: E000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1991",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1991: N000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1992",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1992: C000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1993",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1993: S000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1994",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1994: S860880"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1995",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1995: W000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1996",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1996: T000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1997",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1997: U000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1998",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1998: U932144"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-1999",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "1999: A000001"
+  },
+  {
+   "row_table": "serial_map",
+   "row_id": "rolex-case_serial_letter-src-bobs-serials-2000",
+   "source_id": "src-bobs-serials",
+   "field": "serial_start",
+   "quote": "2000: P000001"
+  }
+ ],
+ "pending_verification": [
+  "Rolex 1680, 16610, 14060, 1675, 16750, 16700, 16710, 1601, 16014, 16234, 1016, 14270 production years: no source opened yet",
+  "Omega 105.012, 3590.50, 165.024, 2531.80, 168.005, 168.017: no source opened yet",
+  "Seiko serial-number year/month encoding: official Seiko FAQ page not found; need primary source",
+  "Grand Seiko 44GS/45GS/57GS/61GS references: no source opened yet",
+  "Second independent source for Submariner and Speedmaster year ranges (current: single dealer source each)"
+ ]
+}

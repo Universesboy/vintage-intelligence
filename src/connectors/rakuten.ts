@@ -6,7 +6,8 @@
  */
 import type { PriceObservation } from './ebay';
 
-export interface RakutenCreds { applicationId: string; accessKey: string }
+/** referer: the new (2026) API requires a Referer header matching the site registered for the app. */
+export interface RakutenCreds { applicationId: string; accessKey: string; referer?: string }
 
 const ENDPOINT = 'https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701';
 
@@ -24,7 +25,7 @@ export async function rakutenSearch(
   if (o.ngKeyword) p.set('NGKeyword', o.ngKeyword);
   if (o.minPrice) p.set('minPrice', String(o.minPrice));
   for (let attempt = 0; attempt < 4; attempt++) {
-    const res = await fetch(`${ENDPOINT}?${p}`, { headers: { accessKey: c.accessKey } });
+    const res = await fetch(`${ENDPOINT}?${p}`, { headers: { accessKey: c.accessKey, ...(c.referer ? { Referer: c.referer } : {}) } });
     if (res.status === 429) {
       await new Promise(r => setTimeout(r, 2000 * (attempt + 1)));
       continue;
