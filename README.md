@@ -34,3 +34,27 @@ PROBE_LIMIT=3 npm run probe   # 只跑前 3 个 ref，用于冒烟测试
 - 所有价格都是**挂牌价**（`priceType: 'asking'`），报告中不得写成成交价。
 - 不接入条款禁止的平台：Chrono24、Grailed、StockX 等，详见阶段 0 报告。
 - Etsy 的数据最多展示 24 小时，且不得用于分析，因此不进入价格库。
+
+## 到手成本（src/cost/landed.ts）
+
+规则文件在 `rules/tax/*.json`，每个文件都写明生效日期、官方来源和原文摘录。
+- 关税按**原产国**计算：瑞士表适用 SLT 税率，日本表适用 CPTPT 税率，两者都是零关税；香港或中国原产按 MFN 5%。
+- 报告同时给出“优惠零关税”和“MFN 5%”两个合计。
+- 保养费只用用户输入的数字，系统不自行估算。
+- 示例：`npx tsx scripts/example-landed.ts`
+
+## 知识库（migrations/、kb/seed/）
+
+- D1 迁移文件分 3 个库：kb、market、app。
+- 种子数据每一行都有引用；已录入和待核实的清单见 `kb/seed/README.md`。
+- `src/kb/serial.ts`：Rolex 序列号按来源分别解码，再取年份区间的并集，并标记数据自相矛盾的来源。
+
+## 视觉模型评测（scripts/bench-vision.ts）
+
+```bash
+BENCH_DRY_RUN=1 npx tsx scripts/bench-vision.ts ./photos      # 只校验数据集
+BENCH_PROVIDER=workers-ai CF_ACCOUNT_ID=... CF_API_TOKEN=... BENCH_PRICE_IN=0.27 BENCH_PRICE_OUT=0.85 npx tsx scripts/bench-vision.ts ./photos
+BENCH_PROVIDER=anthropic ANTHROPIC_API_KEY=... npx tsx scripts/bench-vision.ts ./photos
+```
+
+`photos/labels.csv` 的列为：`file,brand,ref,year_from,year_to,engraving`。只能放真实拍摄、已人工标注的照片。
