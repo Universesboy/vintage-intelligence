@@ -16,7 +16,7 @@ AI Vintage Intelligence Platform：先做手表 MVP。当前进度是阶段 2 �
 npm i
 npm test                 # 匹配规则单元测试
 EBAY_CLIENT_ID=... EBAY_CLIENT_SECRET=... \
-RAKUTEN_APP_ID=... RAKUTEN_ACCESS_KEY=... \
+RAKUTEN_APP_ID=... RAKUTEN_ACCESS_KEY=... RAKUTEN_REFERER=... YAHOO_CLIENT_ID=... \
 npm run probe            # 输出 out/probe-<date>.md 和 .json
 PROBE_LIMIT=3 npm run probe   # 只跑前 3 个 ref，用于冒烟测试
 ```

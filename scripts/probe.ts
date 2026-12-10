@@ -13,6 +13,7 @@ import { PROBE_REFS, type ProbeRef } from '../src/kb/probe-references';
 import { classify, priceStats, type MatchLevel } from '../src/match/classify';
 import { ebayCategorySuggest, ebaySearch, type EbayCreds, type PriceObservation } from '../src/connectors/ebay';
 import { rakutenSearch, type RakutenCreds } from '../src/connectors/rakuten';
+import { yahooShoppingSearch } from '../src/connectors/yahoo-shopping';
 import { convert, fetchEcbDaily } from '../src/fx/ecb';
 
 const EBAY_MARKETS = ['EBAY_US', 'EBAY_GB', 'EBAY_DE', 'EBAY_AU', 'EBAY_CA'];
@@ -24,13 +25,14 @@ const ebay: EbayCreds | null = process.env.EBAY_CLIENT_ID && process.env.EBAY_CL
   ? { clientId: process.env.EBAY_CLIENT_ID, clientSecret: process.env.EBAY_CLIENT_SECRET } : null;
 const rakuten: RakutenCreds | null = process.env.RAKUTEN_APP_ID && process.env.RAKUTEN_ACCESS_KEY
   ? { applicationId: process.env.RAKUTEN_APP_ID, accessKey: process.env.RAKUTEN_ACCESS_KEY, referer: process.env.RAKUTEN_REFERER } : null;
+const yahooAppId = process.env.YAHOO_CLIENT_ID ?? null;
 const LIMIT_REFS = Number(process.env.PROBE_LIMIT ?? PROBE_REFS.length);
 
 interface Row { ref: ProbeRef; obs: Array<PriceObservation & { level: MatchLevel; reasons: string[] }>; errors: string[] }
 
 async function main() {
-  if (!ebay && !rakuten) {
-    console.error('No credentials set. Need EBAY_CLIENT_ID/EBAY_CLIENT_SECRET and/or RAKUTEN_APP_ID/RAKUTEN_ACCESS_KEY.');
+  if (!ebay && !rakuten && !yahooAppId) {
+    console.error('No credentials set. Need EBAY_CLIENT_ID/EBAY_CLIENT_SECRET, RAKUTEN_APP_ID/RAKUTEN_ACCESS_KEY and/or YAHOO_CLIENT_ID.');
     process.exit(2);
   }
   const fx = await fetchEcbDaily();
@@ -73,6 +75,16 @@ async function main() {
         await sleep(1100);
       }
     }
+    if (yahooAppId) {
+      for (const start of [1, 51]) {
+        try {
+          const r = await yahooShoppingSearch(yahooAppId, { query: `${ref.jaBrand} ${ref.ref}`, start, results: 50 });
+          r.items.forEach(add);
+          if (start + 50 > r.total) break;
+        } catch (e) { row.errors.push(String(e)); break; }
+        await sleep(1100);
+      }
+    }
     rows.push(row);
     const ex = row.obs.filter(o => o.level === 'exact').length;
     console.log(`${ref.brand} ${ref.ref}: ${row.obs.length} listings, exact ${ex}${row.errors.length ? `, errors ${row.errors.length}` : ''}`);
@@ -88,7 +100,7 @@ async function main() {
       brand: r.ref.brand, family: r.ref.family, ref: r.ref.ref,
       total: r.obs.length, exact: st.n, exactDropped: st.dropped, near: by('near').length,
       similar: by('similar').length, excluded: by('excluded').length,
-      exactEbay: bySource('ebay'), exactRakuten: bySource('rakuten'),
+      exactEbay: bySource('ebay'), exactRakuten: bySource('rakuten'), exactYahoo: bySource('yahoo_shopping'),
       p25Cad: st.p25, medianCad: st.median, p75Cad: st.p75,
       passes: st.n >= GATE_MIN_EXACT, errors: r.errors,
     };
@@ -99,19 +111,19 @@ async function main() {
 
   const date = new Date().toISOString().slice(0, 10);
   mkdirSync('out', { recursive: true });
-  writeFileSync(`out/probe-${date}.json`, JSON.stringify({ date, fxDate: fx.date, sources: { ebay: !!ebay, rakuten: !!rakuten }, ebayMarkets: EBAY_MARKETS, watchCat, summary, rows }, null, 2));
+  writeFileSync(`out/probe-${date}.json`, JSON.stringify({ date, fxDate: fx.date, sources: { ebay: !!ebay, rakuten: !!rakuten, yahoo: !!yahooAppId }, ebayMarkets: EBAY_MARKETS, watchCat, summary, rows }, null, 2));
 
   const fmt = (n?: number) => (n === undefined || Number.isNaN(n) ? '—' : Math.round(n).toLocaleString('en-CA'));
   const md = [
     `# 数据探针结果 ${date}`,
     '',
-    `来源：${[ebay && `eBay Browse（${EBAY_MARKETS.join(', ')}，含拍卖与一口价，均为挂牌价）`, rakuten && '乐天市场（挂牌价）'].filter(Boolean).join('；')}`,
+    `来源：${[ebay && `eBay Browse（${EBAY_MARKETS.join(', ')}，含拍卖与一口价，均为挂牌价）`, rakuten && '乐天市场（挂牌价）', yahooAppId && 'Yahoo!ショッピング（二手挂牌价）'].filter(Boolean).join('；')}`,
     `汇率：ECB ${fx.date}（Source: ECB statistics）`,
     `门槛：≥${GATE_SHARE * 100}% 的 reference 有 ≥${GATE_MIN_EXACT} 条完全同款 → **${verdict}**（${passed}/${summary.length} = ${(share * 100).toFixed(0)}%）`,
     '',
-    '| 品牌 | 家族 | Ref | 总挂牌 | 完全同款 | 其中 eBay/乐天 | 近似 | 相似 | 排除 | P25 CAD | 中位 CAD | P75 CAD | 达标 |',
+    '| 品牌 | 家族 | Ref | 总挂牌 | 完全同款 | 其中 eBay/乐天/Yahoo | 近似 | 相似 | 排除 | P25 CAD | 中位 CAD | P75 CAD | 达标 |',
     '|---|---|---|---|---|---|---|---|---|---|---|---|---|',
-    ...summary.map(s => `| ${s.brand} | ${s.family} | ${s.ref} | ${s.total} | ${s.exact}${s.exactDropped ? ` (-${s.exactDropped} 低价异常)` : ''} | ${s.exactEbay}/${s.exactRakuten} | ${s.near} | ${s.similar} | ${s.excluded} | ${fmt(s.p25Cad)} | ${fmt(s.medianCad)} | ${fmt(s.p75Cad)} | ${s.passes ? '✅' : '❌'} |`),
+    ...summary.map(s => `| ${s.brand} | ${s.family} | ${s.ref} | ${s.total} | ${s.exact}${s.exactDropped ? ` (-${s.exactDropped} 低价异常)` : ''} | ${s.exactEbay}/${s.exactRakuten}/${s.exactYahoo} | ${s.near} | ${s.similar} | ${s.excluded} | ${fmt(s.p25Cad)} | ${fmt(s.medianCad)} | ${fmt(s.p75Cad)} | ${s.passes ? '✅' : '❌'} |`),
     '',
     '说明：价格全部是挂牌价，不是成交价；区间只用完全同款；低于中位数 30% 的完全同款视为异常（多为零件或标错）并剔除。',
   ].join('\n');

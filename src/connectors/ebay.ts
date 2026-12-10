@@ -5,7 +5,7 @@
  * Uses plain fetch so the same module runs in Node (probe) and Cloudflare Workers (app).
  */
 export interface PriceObservation {
-  source: 'ebay' | 'rakuten';
+  source: 'ebay' | 'rakuten' | 'yahoo_shopping';
   marketplace: string;
   siteCountry: string | null;
   itemId: string;
