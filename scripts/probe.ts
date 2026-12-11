@@ -26,7 +26,7 @@ const ebay: EbayCreds | null = process.env.EBAY_CLIENT_ID && process.env.EBAY_CL
 const rakuten: RakutenCreds | null = process.env.RAKUTEN_APP_ID && process.env.RAKUTEN_ACCESS_KEY
   ? { applicationId: process.env.RAKUTEN_APP_ID, accessKey: process.env.RAKUTEN_ACCESS_KEY, referer: process.env.RAKUTEN_REFERER } : null;
 const yahooAppId = process.env.YAHOO_CLIENT_ID ?? null;
-const LIMIT_REFS = Number(process.env.PROBE_LIMIT ?? PROBE_REFS.length);
+const LIMIT_REFS = Number(process.env.PROBE_LIMIT || PROBE_REFS.length);
 
 interface Row { ref: ProbeRef; obs: Array<PriceObservation & { level: MatchLevel; reasons: string[] }>; errors: string[] }
 
