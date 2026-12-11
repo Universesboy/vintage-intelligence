@@ -429,7 +429,9 @@ export function crossCheck(a: IdentifyResult, b: IdentifyResult): IdentifyResult
   }
   const one = ka ? a : b;
   return {
-    ...one, confidence: 'low',
+    ...one, confidence: 'low', marketQuery: null,
+    headline: `可能是 ${one.brand}，还不确定`,
+    valueNote: '两次读取里只有一次认出这个品牌，所以先不给价格。靠近拍一张表盘，让品牌字样清楚，就能确认。',
     checks: [{ kind: 'brand', level: 'risk', text: `只有一次读取认出了 ${one.brand}，另一次没认出品牌。请对照表盘上的字样确认，或靠近再拍一张。`, sources: [] }, ...one.checks],
     retake: one.retake.length ? one.retake : [closer],
   };
