@@ -407,3 +407,30 @@ function citeRef(kbId: string): { title: string; url: string }[] {
   const ids = new Set((seed as Seed).citations.filter(c => c.row_table === 'reference' && c.row_id === kbId).map(c => c.source_id));
   return [...ids].map(id => SRC.get(id)).filter((s): s is NonNullable<typeof s> => !!s).map(s => ({ title: `${s.publisher}: ${s.title}`, url: s.url }));
 }
+
+/**
+ * Cross-check two independent model readings of the same photos. Small open models sometimes
+ * "read" a brand that is not there (2026-12-11 live test: Rado, Nine West and Waterford on a
+ * dial printed Vivienne Westwood). A brand is shown only when both readings agree; otherwise
+ * the result says it is not sure and asks for a closer photo.
+ */
+export function crossCheck(a: IdentifyResult, b: IdentifyResult): IdentifyResult {
+  const ka = a.brand ? brandKey(a.brand) : null, kb = b.brand ? brandKey(b.brand) : null;
+  if (ka === kb) return a.brandBasis.length >= b.brandBasis.length ? a : b;
+  const closer: Retake = { part: 'dial', why: '两次读取得到的品牌不一致。请靠近表盘、让表盘占满大半个画面、避开反光再拍一张。', ja: '文字盤を近くで撮影させていただけますか？' };
+  if (ka && kb) {
+    return {
+      ...a, brand: null, confidence: 'low', candidates: [], marketQuery: null, brandBasis: [], brandConflict: true,
+      headline: `品牌不确定：可能是 ${a.brand} 或 ${b.brand}`,
+      valueNote: '照片里的品牌字样太小或反光，两次读取结果不同。靠近拍一张表盘，就能给出品牌和价格参考。',
+      checks: [{ kind: 'brand', level: 'risk', text: `两次独立读取分别得到 ${a.brand} 和 ${b.brand}，不一致，所以这里不下结论。`, sources: [] }],
+      retake: [closer],
+    };
+  }
+  const one = ka ? a : b;
+  return {
+    ...one, confidence: 'low',
+    checks: [{ kind: 'brand', level: 'risk', text: `只有一次读取认出了 ${one.brand}，另一次没认出品牌。请对照表盘上的字样确认，或靠近再拍一张。`, sources: [] }, ...one.checks],
+    retake: one.retake.length ? one.retake : [closer],
+  };
+}

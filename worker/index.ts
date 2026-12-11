@@ -16,6 +16,7 @@ export interface Env {
   AI?: AiBinding;
   VISION_PROVIDER?: string;
   VISION_MODEL?: string;
+  VISION_CROSS_CHECK?: string;
   ANTHROPIC_API_KEY?: string;
 }
 
