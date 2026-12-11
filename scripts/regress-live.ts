@@ -15,9 +15,11 @@ let bad = 0;
 for (const [name, files] of Object.entries(sets)) {
   const photos = files.map(f => ({ dataUrl: 'data:image/jpeg;base64,' + readFileSync(new URL(f, dir)).toString('base64') }));
   const t0 = Date.now();
-  const r = await fetch(`${base}/v1/identify`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ photos }) });
+  const r = await fetch(`${base}/v1/identify${process.env.MODEL ? '?model=' + encodeURIComponent(process.env.MODEL) : ''}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ photos }) });
   const j = (await r.json()) as { result?: { headline: string; brand: string | null; confidence: string; movement: unknown }; meta?: { usd: number | null }; error?: string };
-  const fail = !r.ok || j.result?.brand === 'Seiko' || (j.result?.brand !== 'Vivienne Westwood' && j.result?.confidence === 'high');
+  const b = j.result?.brand ?? null;
+  // Unknown brand is acceptable (asks for a retake); a wrong brand is a failure.
+  const fail = !r.ok || (b !== null && b !== 'Vivienne Westwood');
   if (fail) bad++;
   console.log(`${fail ? 'FAIL' : 'ok  '} ${name.padEnd(15)} ${r.status} ${((Date.now() - t0) / 1000).toFixed(1)}s  ${j.result ? `${j.result.confidence} · ${j.result.headline}` : j.error}  usd=${j.meta?.usd ?? '?'}`);
 }
