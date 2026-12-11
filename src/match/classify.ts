@@ -43,6 +43,8 @@ const EXCLUDE_WORDS = [
   'DIAL ONLY', 'BEZEL INSERT', 'INSERT ONLY', 'CROWN ONLY', 'BRACELET ONLY', 'CLASP ONLY', 'BOX ONLY',
   'EMPTY BOX', 'FOR PARTS', 'PARTS ONLY', 'CASE ONLY', 'MOVEMENT ONLY', 'HANDS ONLY', 'STRAP ONLY',
   'BOOKLET', 'MANUAL ONLY', 'PAPERS ONLY', 'TAG ONLY', 'FITS ', 'FOR ROLEX', 'FOR OMEGA', 'FOR SEIKO',
+  'WATCH PART', ' PART FOR', ' PARTS ', 'WINDING STEM', ' STEM ', 'CRYSTAL', 'GASKET', 'SPRING BAR',
+  'END LINK', 'ENDLINK', 'BEZEL ONLY', 'GENUINE CROWN', '600-0 CROWN', 'CROWN 6MM', 'CROWN 7MM',
   'HOMAGE', 'REPLICA', 'TRIBUTE', 'INSPIRED', ' STYLE ', 'NH35', 'NH36', 'SEIKO MOD', 'CUSTOM BUILD',
   '文字盤のみ', 'ベゼルのみ', '箱のみ', '空箱', 'ケースのみ', 'ブレスのみ', 'ベルトのみ', '部品', 'パーツ',
   'ジャンク', 'オマージュ', '冊子', 'タグのみ', 'ギャラのみ',
@@ -88,6 +90,12 @@ export function classify(title: string, ref: ProbeRef, otherRefsSameFamily: Prob
 
   const excl = EXCLUDE_WORDS.find(w => norm.includes(normalize(w)));
   if (excl) return { level: 'excluded', reasons: [`exclude keyword: ${excl.trim()}`] };
+
+  // Parts sellers list every compatible reference ("for 1016 1500 1600 1601 1603 1655").
+  // A real watch listing names one or two references; three or more distinct 4–6 digit numbers
+  // (years 1900–2099 aside) means a compatibility list.
+  const refLike = new Set((norm.match(/(?<![0-9A-Z.\-])\d{4,6}(?![0-9])/g) ?? []).filter(n => !/^(19|20)\d\d$/.test(n)));
+  if (refLike.size >= 3) return { level: 'excluded', reasons: [`compatibility list: ${[...refLike].slice(0, 4).join(' ')}`] };
 
   const hit = findRef(norm, ref);
   if (hit) {

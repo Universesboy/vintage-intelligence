@@ -74,3 +74,14 @@ describe('priceStats', () => {
     expect(priceStats([]).n).toBe(0);
   });
 });
+
+describe('parts listings (probe 2026-12-11 findings)', () => {
+  const r1016 = PROBE_REFS.find(r => r.ref === '1016')!;
+  it('excludes crown parts that list many compatible references', () => {
+    expect(classify('Rolex Genuine 600-0 Crown 6mm Datejust Watch Part 1016 1500 1600 1601 1603 1655', r1016).level).toBe('excluded');
+    expect(classify('Genuine Rolex 600-0 Crown Winding Stem 6mm for Datejust 1016 1500 1600 1601', r1016).level).toBe('excluded');
+  });
+  it('keeps a real watch listing that names a year and the reference', () => {
+    expect(classify('1967 Rolex Explorer 1016 Steel Watch Box Papers', r1016).level).toBe('exact');
+  });
+});
