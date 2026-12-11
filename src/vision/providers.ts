@@ -15,7 +15,7 @@ export const ANTHROPIC_MODEL = 'claude-opus-5-5';
 /** USD per million tokens (claude-api skill model table, cached 2026-11-03). */
 const ANT_PRICE = { in: 4, out: 20 };
 
-const label = (p: Photo, i: number) => `Photo ${i + 1}: ${p.part} (${PART_ZH[p.part]})`;
+const label = (p: Photo, i: number) => (p.part === 'other' ? `Photo ${i + 1}` : `Photo ${i + 1}: ${p.part} (${PART_ZH[p.part]})`);
 
 export interface AiBinding { run(model: string, input: unknown): Promise<unknown> }
 
@@ -27,7 +27,7 @@ export async function callWorkersAi(ai: AiBinding, photos: Photo[]): Promise<Vis
   });
   const r = (await ai.run(WORKERS_AI_MODEL, {
     messages: [{ role: 'user', content }],
-    max_tokens: 1500,
+    max_tokens: 2000,
     temperature: 0.1,
     response_format: { type: 'json_object' },
   })) as { response?: unknown; usage?: { prompt_tokens?: number; completion_tokens?: number } };

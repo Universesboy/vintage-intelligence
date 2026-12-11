@@ -10,6 +10,7 @@ import type { EbayCreds } from '../connectors/ebay';
 import type { Province, TripLength } from '../cost/landed';
 import { analyse, PARTS, parseModelOutput, type Part } from '../vision/identify';
 import { callAnthropic, callWorkersAi, type AiBinding, type Photo, type VisionCall } from '../vision/providers';
+import { roughMarket, validateMarket, type RoughMarket } from './market';
 import { buildQuote, marketBand, refId, findRefById, type MarketBand, type QuoteInput } from './quote';
 
 export const TTL_MS = 6 * 3600 * 1000;
@@ -62,7 +63,7 @@ export function validateQuote(b: unknown): { ok: true; value: QuoteInput } | { o
 const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
 
-export interface Deps { fx?: () => Promise<FxTable>; band?: (refId: string, fx: FxTable) => Promise<MarketBand>; vision?: (photos: Photo[]) => Promise<VisionCall> }
+export interface Deps { fx?: () => Promise<FxTable>; band?: (refId: string, fx: FxTable) => Promise<MarketBand>; vision?: (photos: Photo[]) => Promise<VisionCall>; market?: (brand: string, query: string, fx: FxTable) => Promise<RoughMarket> }
 
 export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Promise<Response> {
   const url = new URL(req.url);
@@ -95,6 +96,28 @@ export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Pro
     if (!out) return json({ error: '没能读懂识别结果，请重拍一张更清楚的照片，或先手动选型号' }, 502);
     const result = analyse(out, v.value.map(p => p.part));
     return json({ result, meta: { provider: call.provider, model: call.model, ms: Date.now() - t0, tokensIn: call.tokensIn, tokensOut: call.tokensOut, usd: call.usd } });
+  }
+  if (url.pathname === '/v1/market') {
+    if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
+    let body: unknown;
+    try { body = await req.json(); } catch { return json({ error: '请求体不是有效 JSON' }, 400); }
+    const v = validateMarket(body);
+    if (!v.ok) return json({ error: v.error }, 400);
+    if (!deps.market && (!env.EBAY_CLIENT_ID || !env.EBAY_CLIENT_SECRET)) return json({ error: '服务器还没配置 eBay 密钥' }, 503);
+    const creds: EbayCreds = { clientId: env.EBAY_CLIENT_ID ?? '', clientSecret: env.EBAY_CLIENT_SECRET ?? '' };
+    try {
+      const fx = (await cached('fx:ecb', deps.fx ?? fetchEcbDaily)).value;
+      const key = `market:v1:${(v.value.brand + '|' + v.value.query).toLowerCase()}`;
+      const m = await cached(key, async () => {
+        const r = deps.market ? await deps.market(v.value.brand, v.value.query, fx) : await roughMarket(v.value, creds, fx);
+        if (r.n === 0 && r.errors.length) throw new UpstreamError(r.errors);
+        return r;
+      });
+      return json({ ...m.value, cacheHit: m.hit });
+    } catch (e) {
+      if (e instanceof UpstreamError) return json({ error: 'eBay 暂时查询失败，请稍后再试', detail: e.errors }, 502);
+      return json({ error: '查询失败', detail: String(e).slice(0, 200) }, 500);
+    }
   }
   if (url.pathname === '/v1/quote') {
     if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
@@ -138,11 +161,13 @@ export function validatePhotos(b: unknown): { ok: true; value: Photo[] } | { ok:
   if (photos.length > MAX_PHOTOS) return { ok: false, error: `最多 ${MAX_PHOTOS} 张照片` };
   const out: Photo[] = [];
   for (const p of photos as Array<Record<string, unknown>>) {
-    if (!p || !PARTS.includes(p.part as Part)) return { ok: false, error: '照片部位无效' };
+    if (!p || typeof p !== 'object') return { ok: false, error: '照片格式不对' };
+    const part = (p.part ?? 'other') as Part;
+    if (!PARTS.includes(part)) return { ok: false, error: '照片部位无效' };
     const m = typeof p.dataUrl === 'string' ? /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(p.dataUrl) : null;
     if (!m) return { ok: false, error: '照片格式不对，只支持 JPEG、PNG、WebP' };
     if (m[2]!.length > MAX_B64) return { ok: false, error: '照片太大，请重新拍或压缩后再传' };
-    out.push({ part: p.part as Part, mime: m[1] as Photo['mime'], base64: m[2]! });
+    out.push({ part, mime: m[1] as Photo['mime'], base64: m[2]! });
   }
   return { ok: true, value: out };
 }

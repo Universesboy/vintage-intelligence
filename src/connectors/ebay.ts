@@ -46,13 +46,18 @@ export interface EbaySearchOpts {
   categoryId?: string;        // Wristwatches category; verified at runtime via taxonomy in the probe
   limit?: number;             // 1..200
   includeAuctions?: boolean;  // default Browse returns FIXED_PRICE only
+  /** eBay condition ids, e.g. [3000] = Used / Pre-owned. https://developer.ebay.com/api-docs/buy/static/ref-buy-browse-filters.html */
+  conditionIds?: number[];
 }
 
 export async function ebaySearch(c: EbayCreds, o: EbaySearchOpts): Promise<{ total: number; items: PriceObservation[] }> {
   const token = await ebayToken(c);
   const p = new URLSearchParams({ q: o.q, limit: String(o.limit ?? 200) });
   if (o.categoryId) p.set('category_ids', o.categoryId);
-  if (o.includeAuctions) p.set('filter', 'buyingOptions:{AUCTION|FIXED_PRICE|BEST_OFFER}');
+  const filters: string[] = [];
+  if (o.includeAuctions) filters.push('buyingOptions:{AUCTION|FIXED_PRICE|BEST_OFFER}');
+  if (o.conditionIds?.length) filters.push(`conditionIds:{${o.conditionIds.join('|')}}`);
+  if (filters.length) p.set('filter', filters.join(','));
   const res = await fetch(`${host(c.env)}/buy/browse/v1/item_summary/search?${p}`, {
     headers: { Authorization: `Bearer ${token}`, 'X-EBAY-C-MARKETPLACE-ID': o.marketplace },
   });
