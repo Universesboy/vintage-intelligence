@@ -1,10 +1,18 @@
-// Static landing page served as Workers static assets (no script).
-// Docs: https://developers.cloudflare.com/workers/static-assets/
+// Static landing page (Workers static assets) plus a small Worker for eBay's
+// account-deletion endpoint. Docs: https://developers.cloudflare.com/workers/static-assets/
+// Secret (set in the dashboard, never committed): EBAY_VERIFICATION_TOKEN
 {
   "name": "vintage-intelligence-site",
   "compatibility_date": "2026-12-01",
+  "main": "./worker/index.ts",
   "assets": {
     "directory": "./site",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/ebay/*"]
+  },
+  "vars": {
+    "EBAY_DELETION_ENDPOINT": "https://vintage-intelligence-site.aicoachos.workers.dev/ebay/account-deletion"
+  },
+  "keep_vars": true
 }
