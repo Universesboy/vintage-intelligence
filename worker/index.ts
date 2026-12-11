@@ -4,7 +4,11 @@
 // POST (deletion notice) → 204. We store no eBay user data (only listing prices and item ids),
 // so there is nothing to delete; acknowledging stops eBay from retrying.
 
+import { handleApi } from '../src/app/api';
+
 export interface Env {
+  EBAY_CLIENT_ID?: string;
+  EBAY_CLIENT_SECRET?: string;
   ASSETS: { fetch(req: Request): Promise<Response> };
   EBAY_VERIFICATION_TOKEN?: string;
   EBAY_DELETION_ENDPOINT: string;
@@ -30,6 +34,7 @@ export default {
       if (req.method === 'POST') return new Response(null, { status: 204 });
       return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, POST' } });
     }
+    if (url.pathname.startsWith('/v1/')) return handleApi(req, env);
     return env.ASSETS.fetch(req);
   },
 };

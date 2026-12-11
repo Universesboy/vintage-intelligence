@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>快速估价 · Vintage Intelligence</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14233A">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/app/app.css">
+</head>
+<body class="app">
+<header class="top">
+  <a class="mark" href="/">Vintage Intelligence</a>
+  <span class="beta">测试版</span>
+</header>
+
+<main id="main" class="app-main">
+  <form id="quote-form" class="ask" novalidate>
+    <h1 class="app-h1">这块表在日本店里的价格，划算吗？</h1>
+    <p class="app-lede">选型号、填店铺标价，得到同款在 eBay 五个站点的挂牌价区间、带回加拿大的到手成本，以及一个结论。拍照识别还没上线，所以型号需要你自己选。</p>
+
+    <label class="field">
+      <span class="lab">型号</span>
+      <select id="ref" name="ref" required><option value="">正在加载型号…</option></select>
+    </label>
+
+    <label class="field">
+      <span class="lab">店铺标价（日元，含税）</span>
+      <span class="yen"><input id="price" name="price" inputmode="numeric" autocomplete="off" placeholder="例如 1,580,000" required></span>
+      <span class="hint" id="price-hint"></span>
+    </label>
+
+    <div class="row2">
+      <label class="field">
+        <span class="lab">入境省份</span>
+        <select id="province" name="province">
+          <option value="AB">阿尔伯塔 AB</option><option value="BC">不列颠哥伦比亚 BC</option><option value="MB">曼尼托巴 MB</option>
+          <option value="NB">新不伦瑞克 NB</option><option value="NL">纽芬兰与拉布拉多 NL</option><option value="NS">新斯科舍 NS</option>
+          <option value="NT">西北地区 NT</option><option value="NU">努纳武特 NU</option><option value="ON">安大略 ON</option>
+          <option value="PE">爱德华王子岛 PE</option><option value="QC">魁北克 QC</option><option value="SK">萨斯喀彻温 SK</option>
+          <option value="YT" selected>育空 YT</option>
+        </select>
+      </label>
+      <fieldset class="field trip">
+        <legend class="lab">离开加拿大多久</legend>
+        <label><input type="radio" name="trip" value="under_24h"> 不到 24 小时</label>
+        <label><input type="radio" name="trip" value="24_to_48h"> 24–48 小时</label>
+        <label><input type="radio" name="trip" value="48h_plus" checked> 48 小时以上</label>
+      </fieldset>
+    </div>
+
+    <label class="check"><input type="checkbox" id="refund" checked> 在日本办理消费税退税（离境时）</label>
+
+    <button class="go" type="submit" id="go">算一下</button>
+    <p class="err" id="err" role="alert" hidden></p>
+  </form>
+
+  <section id="result" class="result" hidden aria-live="polite">
+    <div class="verdict" id="verdict">
+      <p class="call" id="call"></p>
+      <ul class="reasons" id="reasons"></ul>
+    </div>
+
+    <section class="band">
+      <h2 class="h2s">放在同款挂牌价里看</h2>
+      <div class="scale" id="scale" aria-hidden="true">
+        <div class="iqr" id="iqr"></div>
+        <div class="tick-m" id="tick-med"></div>
+        <div class="you" id="you"><span id="you-label"></span></div>
+      </div>
+      <dl class="quart" id="quart"></dl>
+      <p class="meta" id="band-meta"></p>
+    </section>
+
+    <section class="cost">
+      <h2 class="h2s">到手成本（加元）</h2>
+      <table class="receipt" id="receipt"><tbody></tbody><tfoot></tfoot></table>
+      <ul class="warn" id="warn"></ul>
+    </section>
+
+    <section class="unsure">
+      <h2 class="h2s">这份结果还不可靠的地方</h2>
+      <ul>
+        <li><strong>原装性没有检查。</strong>拍照识别还没上线，表盘、表针、表圈、机芯是否原装，需要你在店里实物确认。所以这里不会给出“买”。</li>
+        <li><strong>这是挂牌价，不是成交价。</strong>卖家标价通常高于最终成交价，区间偏高是常态。</li>
+        <li><strong>只来自 eBay。</strong>日本乐天等来源还没接入；同一型号的不同年份、表盘版本没有再细分。</li>
+        <li><strong>匹配有误差。</strong>抽查 290 条挂牌，约 95% 的“完全同款”判断正确。</li>
+      </ul>
+    </section>
+
+    <section class="ebay">
+      <h2 class="h2s">eBay 上的同款挂牌</h2>
+      <p class="meta">以下挂牌来自 eBay，点击查看原页面。价格是挂牌时的标价，换算成加元仅供参考。</p>
+      <ol class="listings" id="listings"></ol>
+    </section>
+
+    <p class="fine" id="fine"></p>
+  </section>
+</main>
+<script src="/app/app.js"></script>
+</body>
+</html>

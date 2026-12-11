@@ -1,0 +1,94 @@
+/* Quick-quote screen. Builds on /styles.css tokens (steel, dial navy, gilt, lume, signal). */
+.app .top { padding-top: 1rem; padding-bottom: 1rem; }
+.beta { font-size: .85rem; font-weight: 600; color: var(--ink-soft); border: 1.5px solid var(--ink-soft); border-radius: 999px; padding: .15rem .7rem; }
+.app-main { max-width: 44rem; margin: 0 auto; padding: 0 var(--gutter) 4rem; }
+.app-h1 { font-size: clamp(1.7rem, 5vw, 2.5rem); line-height: 1.15; font-weight: 800; font-stretch: 112%; margin: .5rem 0 .75rem; }
+.app-lede { color: var(--ink-soft); margin: 0 0 1.75rem; max-width: 40em; }
+
+.field { display: block; margin: 0 0 1.25rem; border: 0; padding: 0; min-width: 0; }
+.lab { display: block; font-weight: 700; font-size: .95rem; margin-bottom: .4rem; padding: 0; }
+.field select, .field input[type="text"], .field input:not([type]), .yen input {
+  width: 100%; font: inherit; font-size: 1.05rem; color: var(--dial);
+  background: var(--steel-hi); border: 1.5px solid #9AA4AB; border-radius: 10px; padding: .75rem .9rem;
+  min-height: 48px;
+}
+.field select:focus, .yen input:focus { border-color: var(--dial); outline: 3px solid var(--gilt); outline-offset: 1px; }
+.yen { position: relative; display: block; }
+.yen::before { content: "¥"; position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); font-weight: 700; color: var(--ink-soft); }
+.yen input { padding-left: 2rem; font-variant-numeric: tabular-nums; font-weight: 650; font-size: 1.2rem; }
+.hint { display: block; min-height: 1.3em; margin-top: .3rem; font-size: .9rem; color: var(--ink-soft); }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; }
+.trip label, .check { display: flex; align-items: center; gap: .55rem; min-height: 40px; cursor: pointer; }
+.trip input, .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--dial); margin: 0; }
+.check { margin: 0 0 1.5rem; font-weight: 600; }
+
+.go {
+  width: 100%; min-height: 56px; font: inherit; font-size: 1.15rem; font-weight: 750; font-stretch: 112%;
+  color: var(--lume); background: var(--dial); border: 0; border-radius: 12px; cursor: pointer;
+}
+.go:hover { background: #1D3150; }
+.go[aria-busy="true"] { opacity: .75; cursor: progress; }
+.err { margin: 1rem 0 0; padding: .75rem 1rem; border-left: 4px solid var(--signal); background: #F3E3E1; color: #6E1E19; }
+
+/* Result */
+.result { margin-top: 2.5rem; }
+.verdict { background: var(--dial); color: var(--steel-hi); border-radius: 16px; padding: 1.5rem 1.5rem 1.25rem; }
+.call { margin: 0 0 .75rem; font-size: clamp(2.6rem, 11vw, 4rem); line-height: 1; font-weight: 850; font-stretch: 125%; color: var(--lume); }
+.call small { display: block; margin-top: .4rem; font-size: 1.05rem; font-weight: 600; font-stretch: 100%; color: var(--gilt-on-dial); }
+.verdict.wait .call, .verdict.avoid .call { color: #F0B3AC; }
+.reasons { margin: 0; padding-left: 1.1rem; }
+.reasons li { margin-bottom: .35rem; }
+
+.h2s { font-size: 1.2rem; font-weight: 750; font-stretch: 108%; margin: 2.25rem 0 1rem; }
+
+/* Price scale: a bezel strip, IQR in gilt, your landed cost as the lume pip */
+.scale { position: relative; height: 64px; margin: 2.2rem 0 .5rem; background: linear-gradient(#C4CBCD, #C4CBCD) 0 40px / 100% 6px no-repeat; }
+.iqr { position: absolute; top: 34px; height: 18px; background: var(--gilt); border-radius: 3px; }
+.tick-m { position: absolute; top: 28px; width: 3px; height: 30px; margin-left: -1.5px; background: var(--dial); }
+.you { position: absolute; top: 0; width: 0; }
+.you::after { content: ""; position: absolute; left: -9px; top: 32px; width: 18px; height: 18px; border-radius: 50%; background: var(--lume); border: 3px solid var(--dial); }
+.you span { position: absolute; bottom: 38px; left: 0; transform: translateX(-50%); white-space: nowrap; font-weight: 750; font-size: .95rem; background: var(--dial); color: var(--lume); padding: .15rem .55rem; border-radius: 6px; }
+.you.edge-l span { transform: translateX(-12px); }
+.you.edge-r span { transform: translateX(calc(-100% + 12px)); }
+.quart { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: 0; }
+.quart div { background: var(--steel-hi); border-radius: 10px; padding: .6rem .75rem; }
+.quart dt { font-size: .85rem; color: var(--ink-soft); }
+.quart dd { margin: 0; font-weight: 750; font-variant-numeric: tabular-nums; }
+.meta { color: var(--ink-soft); font-size: .92rem; margin: .75rem 0 0; }
+
+.cost .receipt { width: 100%; }
+.cost .receipt td small { display: block; font-weight: 450; font-size: .8rem; opacity: .7; white-space: normal; }
+.cost .receipt th small { display: block; font-size: .8rem; opacity: .65; }
+.warn { margin: .75rem 0 0; padding-left: 1.1rem; color: var(--ink-soft); font-size: .92rem; }
+
+.unsure ul { margin: 0; padding: 0; list-style: none; }
+.unsure li { position: relative; padding: .1rem 0 .1rem 1.1rem; margin-bottom: .7rem; border-left: 3px solid var(--signal); }
+
+.ebay { border-top: 2px solid var(--dial); margin-top: 2.5rem; }
+.listings { list-style: none; margin: 1rem 0 0; padding: 0; }
+.listings li { border-bottom: 1px solid #B8C0C4; }
+.listings a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem 1rem; padding: .8rem 0; text-decoration: none; }
+.listings a:hover .t { text-decoration: underline; }
+.listings .t { font-size: .95rem; overflow-wrap: anywhere; }
+.listings .p { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.listings .s { grid-column: 1 / -1; font-size: .82rem; color: var(--ink-soft); }
+.fine { margin-top: 2rem; font-size: .85rem; color: var(--ink-soft); }
+
+@media (max-width: 560px) {
+  .row2 { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .verdict { padding: 1.25rem 1.1rem 1rem; }
+}
+
+/* fixes after 375px review */
+.call { font-size: 3.4rem; font-stretch: 118%; }
+.scale { margin-top: 1.25rem; }
+.you span { bottom: auto; top: 0; }
+.cost .receipt th { width: 72%; }
+@media (max-width: 560px) {
+  .call { font-size: clamp(2rem, 11vw, 2.8rem); font-stretch: 100%; }
+  .cost .receipt th, .cost .receipt td { padding-left: .8rem; padding-right: .8rem; }
+  .quart dd { font-size: .95rem; }
+}
+@media (max-width: 560px) {
+  .cost .receipt tfoot tr:first-child th, .cost .receipt tfoot tr:first-child td { font-size: 1.1rem; }
+}

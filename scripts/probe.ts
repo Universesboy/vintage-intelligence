@@ -6,7 +6,7 @@
  * Usage:
  *   EBAY_CLIENT_ID=... EBAY_CLIENT_SECRET=... RAKUTEN_APP_ID=... RAKUTEN_ACCESS_KEY=... npm run probe
  *   Either source may be omitted; the report says which sources ran.
- * Output: out/probe-<date>.json (all observations + classification) and out/probe-<date>.md (summary table).
+ * Output: out/probe-<date>.json (aggregates only; PROBE_RAW=1 also writes out-raw/ for a local audit) and out/probe-<date>.md (summary table).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { PROBE_REFS, type ProbeRef } from '../src/kb/probe-references';
@@ -111,7 +111,13 @@ async function main() {
 
   const date = new Date().toISOString().slice(0, 10);
   mkdirSync('out', { recursive: true });
-  writeFileSync(`out/probe-${date}.json`, JSON.stringify({ date, fxDate: fx.date, sources: { ebay: !!ebay, rakuten: !!rakuten, yahoo: !!yahooAppId }, ebayMarkets: EBAY_MARKETS, watchCat, summary, rows }, null, 2));
+  // Only aggregates are kept: eBay API License §8.1 forbids storing listing content beyond 6 h.
+  writeFileSync(`out/probe-${date}.json`, JSON.stringify({ date, fxDate: fx.date, sources: { ebay: !!ebay, rakuten: !!rakuten, yahoo: !!yahooAppId }, ebayMarkets: EBAY_MARKETS, watchCat, summary }, null, 2));
+  // Raw titles/URLs only on request for a local match audit; delete the folder after use. Never set in CI.
+  if (process.env.PROBE_RAW === '1') {
+    mkdirSync('out-raw', { recursive: true });
+    writeFileSync(`out-raw/probe-${date}-raw.json`, JSON.stringify({ date, rows }, null, 2));
+  }
 
   const fmt = (n?: number) => (n === undefined || Number.isNaN(n) ? '—' : Math.round(n).toLocaleString('en-CA'));
   const md = [

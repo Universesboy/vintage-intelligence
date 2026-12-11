@@ -9,7 +9,7 @@
     "directory": "./site",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/ebay/*"]
+    "run_worker_first": ["/ebay/*", "/v1/*"]
   },
   "vars": {
     "EBAY_DELETION_ENDPOINT": "https://vintage-intelligence-site.aicoachos.workers.dev/ebay/account-deletion"
