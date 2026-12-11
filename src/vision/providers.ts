@@ -9,8 +9,17 @@ export interface Photo { part: Part; mime: 'image/jpeg' | 'image/png' | 'image/w
 export interface VisionCall { text: unknown; provider: string; model: string; tokensIn: number | null; tokensOut: number | null; usd: number | null }
 
 export const WORKERS_AI_MODEL = '@cf/meta/llama-4-scout-17b-16e-instruct';
-/** USD per million tokens, https://developers.cloudflare.com/workers-ai/platform/pricing/ (checked 2026-12-11). */
-const WAI_PRICE = { in: 0.27, out: 0.85 };
+/**
+ * Vision-capable Workers AI models we can switch between (env VISION_MODEL, or ?model= for A/B runs).
+ * USD per million tokens from each model's page on developers.cloudflare.com/workers-ai/models (checked 2026-12-11).
+ */
+export const WAI_MODELS: Record<string, { in: number; out: number }> = {
+  '@cf/meta/llama-4-scout-17b-16e-instruct': { in: 0.27, out: 0.85 },
+  '@cf/qwen/qwen3.8-27b': { in: 0.45, out: 3.2 },
+  '@cf/mistralai/mistral-small-3.1-24b-instruct': { in: 0.35, out: 0.56 },
+  '@cf/deepseek-ai/deepseek-v4.1-flash-1017': { in: 0.3, out: 1.2 },
+  '@cf/zai-org/glm-5.3-flash': { in: 0.15, out: 0.5 },
+};
 export const ANTHROPIC_MODEL = 'claude-opus-5-5';
 /** USD per million tokens (claude-api skill model table, cached 2026-11-03). */
 const ANT_PRICE = { in: 4, out: 20 };
@@ -19,21 +28,24 @@ const label = (p: Photo, i: number) => (p.part === 'other' ? `Photo ${i + 1}` : 
 
 export interface AiBinding { run(model: string, input: unknown): Promise<unknown> }
 
-export async function callWorkersAi(ai: AiBinding, photos: Photo[]): Promise<VisionCall> {
+export async function callWorkersAi(ai: AiBinding, photos: Photo[], model = WORKERS_AI_MODEL): Promise<VisionCall> {
   const content: unknown[] = [{ type: 'text', text: VISION_PROMPT }];
   photos.forEach((p, i) => {
     content.push({ type: 'text', text: label(p, i) });
     content.push({ type: 'image_url', image_url: { url: `data:${p.mime};base64,${p.base64}` } });
   });
-  const r = (await ai.run(WORKERS_AI_MODEL, {
+  const price = WAI_MODELS[model] ?? WAI_MODELS[WORKERS_AI_MODEL]!;
+  const r = (await ai.run(model, {
     messages: [{ role: 'user', content }],
-    max_tokens: 2000,
+    max_tokens: 4000,
     temperature: 0.1,
     response_format: { type: 'json_object' },
-  })) as { response?: unknown; usage?: { prompt_tokens?: number; completion_tokens?: number } };
+  })) as { response?: unknown; choices?: { message?: { content?: unknown } }[]; usage?: { prompt_tokens?: number; completion_tokens?: number } };
   const ti = r.usage?.prompt_tokens ?? null, to = r.usage?.completion_tokens ?? null;
-  return { text: r.response ?? '', provider: 'workers-ai', model: WORKERS_AI_MODEL, tokensIn: ti, tokensOut: to,
-    usd: ti !== null && to !== null ? (ti * WAI_PRICE.in + to * WAI_PRICE.out) / 1e6 : null };
+  // Older models answer in `response`, OpenAI-style ones in choices[0].message.content.
+  const text = r.response ?? r.choices?.[0]?.message?.content ?? '';
+  return { text, provider: 'workers-ai', model, tokensIn: ti, tokensOut: to,
+    usd: ti !== null && to !== null ? (ti * price.in + to * price.out) / 1e6 : null };
 }
 
 export async function callAnthropic(apiKey: string, photos: Photo[]): Promise<VisionCall> {

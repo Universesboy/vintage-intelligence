@@ -9,7 +9,7 @@ import { fetchEcbDaily, type FxTable } from '../fx/ecb';
 import type { EbayCreds } from '../connectors/ebay';
 import type { Province, TripLength } from '../cost/landed';
 import { analyse, PARTS, parseModelOutput, type Part } from '../vision/identify';
-import { callAnthropic, callWorkersAi, type AiBinding, type Photo, type VisionCall } from '../vision/providers';
+import { callAnthropic, callWorkersAi, WAI_MODELS, type AiBinding, type Photo, type VisionCall } from '../vision/providers';
 import { roughMarket, validateMarket, type RoughMarket } from './market';
 import { buildQuote, marketBand, refId, findRefById, type MarketBand, type QuoteInput } from './quote';
 
@@ -19,7 +19,7 @@ const TRIPS = ['under_24h', '24_to_48h', '48h_plus'] as const;
 
 export interface ApiEnv {
   EBAY_CLIENT_ID?: string; EBAY_CLIENT_SECRET?: string;
-  AI?: AiBinding; VISION_PROVIDER?: string; ANTHROPIC_API_KEY?: string;
+  AI?: AiBinding; VISION_PROVIDER?: string; VISION_MODEL?: string; ANTHROPIC_API_KEY?: string;
 }
 
 const mem = new Map<string, { at: number; value: unknown }>();
@@ -84,7 +84,9 @@ export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Pro
         return callAnthropic(env.ANTHROPIC_API_KEY, p);
       }
       if (!env.AI) throw new ConfigError('服务器还没开通 Workers AI');
-      return callWorkersAi(env.AI, p);
+      const asked = url.searchParams.get('model');
+      const model = asked && WAI_MODELS[asked] ? asked : env.VISION_MODEL && WAI_MODELS[env.VISION_MODEL] ? env.VISION_MODEL : undefined;
+      return callWorkersAi(env.AI, p, model);
     });
     const t0 = Date.now();
     let call: VisionCall;
