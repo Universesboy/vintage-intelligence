@@ -15,6 +15,7 @@ export interface Env {
   EBAY_DELETION_ENDPOINT: string;
   AI?: AiBinding;
   VISION_PROVIDER?: string;
+  VISION_MODEL?: string;
   ANTHROPIC_API_KEY?: string;
 }
 

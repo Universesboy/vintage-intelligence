@@ -5,8 +5,12 @@
  */
 import { readFileSync } from 'node:fs';
 const base = process.argv[2] ?? 'https://vintage-intelligence-site.aicoachos.workers.dev';
-const dir = new URL('../tests/fixtures/img8427/', import.meta.url);
-const sets: Record<string, string[]> = { 'dial only': ['dial.jpg'], 'dial + caseback': ['dial.jpg', 'caseback.jpg'], 'all three': ['dial.jpg', 'lugs.jpg', 'caseback.jpg'] };
+// Full-size originals (img8424) and the low-res crops from the bug screenshot (img8427).
+const dir = new URL('../tests/fixtures/', import.meta.url);
+const sets: Record<string, string[]> = {
+  'orig dial': ['img8424/dial.jpg'], 'orig dial+back': ['img8424/dial.jpg', 'img8424/caseback.jpg'], 'orig all three': ['img8424/dial.jpg', 'img8424/back-bracelet.jpg', 'img8424/caseback.jpg'],
+  'crop dial': ['img8427/dial.jpg'], 'crop dial+back': ['img8427/dial.jpg', 'img8427/caseback.jpg'],
+};
 let bad = 0;
 for (const [name, files] of Object.entries(sets)) {
   const photos = files.map(f => ({ dataUrl: 'data:image/jpeg;base64,' + readFileSync(new URL(f, dir)).toString('base64') }));
@@ -15,6 +19,6 @@ for (const [name, files] of Object.entries(sets)) {
   const j = (await r.json()) as { result?: { headline: string; brand: string | null; confidence: string; movement: unknown }; meta?: { usd: number | null }; error?: string };
   const fail = !r.ok || j.result?.brand === 'Seiko' || (j.result?.brand !== 'Vivienne Westwood' && j.result?.confidence === 'high');
   if (fail) bad++;
-  console.log(`${fail ? 'FAIL' : 'ok  '} ${name.padEnd(16)} ${r.status} ${((Date.now() - t0) / 1000).toFixed(1)}s  ${j.result ? `${j.result.confidence} · ${j.result.headline}` : j.error}  usd=${j.meta?.usd ?? '?'}`);
+  console.log(`${fail ? 'FAIL' : 'ok  '} ${name.padEnd(15)} ${r.status} ${((Date.now() - t0) / 1000).toFixed(1)}s  ${j.result ? `${j.result.confidence} · ${j.result.headline}` : j.error}  usd=${j.meta?.usd ?? '?'}`);
 }
 process.exit(bad ? 1 : 0);
