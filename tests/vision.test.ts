@@ -22,8 +22,8 @@ describe('parseModelOutput', () => {
 });
 
 describe('matchSupported', () => {
-  it.each([['5513', 'Rolex', 'rolex-5513'], ['ST 145.022', 'Omega', 'omega-145.022'], ['145022', null, 'omega-145.022'], ['6105 8110', 'Seiko', 'seiko-6105-8110']])(
-    '%s → %s', (ref, brand, id) => expect(matchSupported(ref, brand)?.brand).toBeDefined() && expect(matchSupported(ref, brand) && `${matchSupported(ref, brand)!.brand}-${matchSupported(ref, brand)!.ref}`.toLowerCase().replace(/[^a-z0-9.]+/g, '-')).toBe(id));
+  it.each([['5513', 'Rolex', '5513'], ['ST 145.022', 'Omega', '145.022'], ['145022', null, '145.022'], ['6105 8110', 'Seiko', '6105-8110']])(
+    '%s (%s) → %s', (ref, brand, want) => expect(matchSupported(ref, brand)?.ref).toBe(want));
   it('never fuzzy-matches', () => { expect(matchSupported('551', 'Rolex')).toBeUndefined(); expect(matchSupported('16610LV', 'Rolex')).toBeUndefined(); });
   it('respects brand', () => expect(matchSupported('5513', 'Omega')).toBeUndefined());
 });
