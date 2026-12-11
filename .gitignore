@@ -4,3 +4,4 @@ out/
 .dev.vars
 out-raw/
 .wrangler/
+wrangler.local.jsonc

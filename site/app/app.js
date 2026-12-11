@@ -119,3 +119,98 @@
     $('result').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
 })();
+
+// Photo identification. Photos are compressed on the phone and sent once; nothing is kept on the server.
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  var MAX_EDGE = 1568, photos = {};
+  var CONF = { high: '把握高', medium: '把握中等', low: '把握低' };
+
+  function compress(file) {
+    var load = window.createImageBitmap
+      ? createImageBitmap(file, { imageOrientation: 'from-image' })
+      : new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { var i = new Image(); i.onload = function () { res(i); }; i.onerror = rej; i.src = r.result; }; r.onerror = rej; r.readAsDataURL(file); });
+    return load.then(function (img) {
+      var w = img.width, h = img.height, k = Math.min(1, MAX_EDGE / Math.max(w, h));
+      var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var q = 0.85, url = c.toDataURL('image/jpeg', q);
+      while (url.length > 2000000 && q > 0.4) { q -= 0.15; url = c.toDataURL('image/jpeg', q); }
+      return url;
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.slot input'), function (inp) {
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0], slot = inp.parentNode, part = inp.getAttribute('data-part');
+      if (!f) return;
+      compress(f).then(function (url) {
+        photos[part] = url;
+        var old = slot.querySelector('img'); if (old) old.remove();
+        var img = el('img'); img.alt = ''; img.src = url; slot.insertBefore(img, slot.firstChild);
+        slot.classList.add('has');
+        $('identify').disabled = false;
+      }).catch(function () { showErr('这张照片读不出来，请换一张。'); });
+    });
+  });
+
+  function showErr(m) { var e = $('id-err'); e.textContent = m; e.hidden = false; }
+
+  $('identify').addEventListener('click', function () {
+    $('id-err').hidden = true;
+    var list = Object.keys(photos).map(function (k) { return { part: k, dataUrl: photos[k] }; });
+    if (!list.length) return;
+    var b = $('identify'); b.disabled = true; b.textContent = '正在识别，大约需要 10 秒…';
+    fetch('/v1/identify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ photos: list }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) { if (!x.ok) { showErr(x.j.error || '识别失败，请稍后再试。'); return; } render(x.j.result, x.j.meta); })
+      .catch(function () { showErr('网络连接失败，请检查网络后再试。'); })
+      .then(function () { b.disabled = false; b.textContent = '重新识别'; });
+  });
+
+  function useRef(id) {
+    var sel = $('ref'); sel.value = id; sel.dispatchEvent(new Event('change'));
+    var p = $('price'); p.scrollIntoView({ behavior: 'smooth', block: 'center' }); p.focus({ preventScroll: true });
+  }
+
+  function render(r, meta) {
+    var badge = $('id-conf'); badge.className = 'badge ' + r.confidence; badge.textContent = CONF[r.confidence];
+    $('id-brand').textContent = r.brand ? r.brand + (r.era ? '，约 ' + r.era.from + '–' + r.era.to + ' 年' : '') : '品牌未能确定';
+    var ol = $('cands'); ol.textContent = '';
+    if (!r.candidates.length) ol.appendChild(el('li', 'meta', '没有给出候选型号。请按下面的提示补拍，或在下方手动选型号。'));
+    r.candidates.forEach(function (c) {
+      var li = el('li');
+      li.appendChild(el('span', 'r', c.ref + (c.engravingMatch ? '（读到刻印）' : '')));
+      li.appendChild(el('span', 'w', c.reason || ''));
+      if (c.refId) { var btn = el('button', null, '用这个型号'); btn.type = 'button'; btn.addEventListener('click', function () { useRef(c.refId); }); li.appendChild(btn); }
+      else li.appendChild(el('span', 'na', '暂不支持估价'));
+      ol.appendChild(li);
+    });
+    var rt = $('retake'); rt.textContent = '';
+    r.retake.forEach(function (t) {
+      var box = el('div', 'retake');
+      box.appendChild(el('h3', null, '建议补拍：' + ({ dial: '表盘', lugs: '表耳之间', caseback: '底盖', movement: '机芯', other: '其他' }[t.part] || t.part)));
+      box.appendChild(el('p', null, t.why));
+      box.appendChild(el('p', null, '可以把这句话给店员看：'));
+      var ja = el('p', 'ja', t.ja); ja.lang = 'ja'; box.appendChild(ja);
+      rt.appendChild(box);
+    });
+    var ck = $('checks'); ck.textContent = '';
+    r.checks.forEach(function (c) {
+      var li = el('li', c.level, c.text);
+      if (c.sources.length) { var d = el('div'); c.sources.forEach(function (s) { var a = el('a', null, '出处：' + s.title); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; d.appendChild(a); }); li.appendChild(d); }
+      ck.appendChild(li);
+    });
+    var seen = $('seen'); seen.textContent = '';
+    r.engravings.forEach(function (e) { seen.appendChild(el('li', null, '读到刻印「' + e.text + '」' + (e.where ? '（' + e.where + '）' : ''))); });
+    r.features.forEach(function (f) { seen.appendChild(el('li', null, (f.part ? f.part + '：' : '') + f.observation)); });
+    r.quality.forEach(function (q) { seen.appendChild(el('li', null, '照片 ' + q.photo + ' 的问题：' + q.issue)); });
+    if (!seen.children.length) seen.appendChild(el('li', null, '没有可列出的内容。'));
+    $('id-meta').textContent = '识别用时 ' + (meta.ms / 1000).toFixed(1) + ' 秒' + (meta.usd != null ? '，费用约 ' + meta.usd.toFixed(4) + ' 美元' : '') + '。特征描述由视觉模型给出，可能有误；原装性判断只依据知识库里有出处的资料。';
+    $('idres').hidden = false;
+    var only = r.candidates.filter(function (c) { return c.refId; });
+    if (r.confidence === 'high' && only.length === 1) $('ref').value = only[0].refId;
+  }
+})();

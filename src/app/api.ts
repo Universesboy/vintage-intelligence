@@ -8,13 +8,18 @@ import { PROBE_REFS } from '../kb/probe-references';
 import { fetchEcbDaily, type FxTable } from '../fx/ecb';
 import type { EbayCreds } from '../connectors/ebay';
 import type { Province, TripLength } from '../cost/landed';
+import { analyse, PARTS, parseModelOutput, type Part } from '../vision/identify';
+import { callAnthropic, callWorkersAi, type AiBinding, type Photo, type VisionCall } from '../vision/providers';
 import { buildQuote, marketBand, refId, findRefById, type MarketBand, type QuoteInput } from './quote';
 
 export const TTL_MS = 6 * 3600 * 1000;
 const PROVINCES = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT'] as const;
 const TRIPS = ['under_24h', '24_to_48h', '48h_plus'] as const;
 
-export interface ApiEnv { EBAY_CLIENT_ID?: string; EBAY_CLIENT_SECRET?: string }
+export interface ApiEnv {
+  EBAY_CLIENT_ID?: string; EBAY_CLIENT_SECRET?: string;
+  AI?: AiBinding; VISION_PROVIDER?: string; ANTHROPIC_API_KEY?: string;
+}
 
 const mem = new Map<string, { at: number; value: unknown }>();
 
@@ -57,12 +62,39 @@ export function validateQuote(b: unknown): { ok: true; value: QuoteInput } | { o
 const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
 
-export interface Deps { fx?: () => Promise<FxTable>; band?: (refId: string, fx: FxTable) => Promise<MarketBand> }
+export interface Deps { fx?: () => Promise<FxTable>; band?: (refId: string, fx: FxTable) => Promise<MarketBand>; vision?: (photos: Photo[]) => Promise<VisionCall> }
 
 export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Promise<Response> {
   const url = new URL(req.url);
   if (url.pathname === '/v1/refs' && req.method === 'GET') {
     return json({ refs: PROBE_REFS.map(r => ({ id: refId(r), brand: r.brand, family: r.family, ref: r.ref })) }, 200, { 'Cache-Control': 'public, max-age=3600' });
+  }
+  if (url.pathname === '/v1/identify') {
+    if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
+    if (!allow(req.headers.get('CF-Connecting-IP') ?? 'local')) return json({ error: '识别次数太频繁，请 10 分钟后再试' }, 429);
+    let body: unknown;
+    try { body = await req.json(); } catch { return json({ error: '请求体不是有效 JSON' }, 400); }
+    const v = validatePhotos(body);
+    if (!v.ok) return json({ error: v.error }, 400);
+    const provider = (env.VISION_PROVIDER ?? 'workers-ai').toLowerCase();
+    const run = deps.vision ?? ((p: Photo[]) => {
+      if (provider === 'anthropic') {
+        if (!env.ANTHROPIC_API_KEY) throw new ConfigError('服务器还没配置 Claude 密钥');
+        return callAnthropic(env.ANTHROPIC_API_KEY, p);
+      }
+      if (!env.AI) throw new ConfigError('服务器还没开通 Workers AI');
+      return callWorkersAi(env.AI, p);
+    });
+    const t0 = Date.now();
+    let call: VisionCall;
+    try { call = await run(v.value); } catch (e) {
+      if (e instanceof ConfigError) return json({ error: e.message }, 503);
+      return json({ error: '识别服务暂时不可用，请稍后再试，或先手动选型号', detail: String(e).slice(0, 200) }, 502);
+    }
+    const out = parseModelOutput(call.text);
+    if (!out) return json({ error: '没能读懂识别结果，请重拍一张更清楚的照片，或先手动选型号' }, 502);
+    const result = analyse(out, v.value.map(p => p.part));
+    return json({ result, meta: { provider: call.provider, model: call.model, ms: Date.now() - t0, tokensIn: call.tokensIn, tokensOut: call.tokensOut, usd: call.usd } });
   }
   if (url.pathname === '/v1/quote') {
     if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
@@ -95,4 +127,34 @@ export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Pro
   }
   return json({ error: 'Not found' }, 404);
 }
+class ConfigError extends Error {}
+
+export const MAX_PHOTOS = 4;
+/** ~1.5 MB of JPEG as base64. The page compresses to a 1568 px long edge before upload. */
+export const MAX_B64 = 2_100_000;
+export function validatePhotos(b: unknown): { ok: true; value: Photo[] } | { ok: false; error: string } {
+  const photos = (b as { photos?: unknown })?.photos;
+  if (!Array.isArray(photos) || photos.length === 0) return { ok: false, error: '至少需要一张照片' };
+  if (photos.length > MAX_PHOTOS) return { ok: false, error: `最多 ${MAX_PHOTOS} 张照片` };
+  const out: Photo[] = [];
+  for (const p of photos as Array<Record<string, unknown>>) {
+    if (!p || !PARTS.includes(p.part as Part)) return { ok: false, error: '照片部位无效' };
+    const m = typeof p.dataUrl === 'string' ? /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(p.dataUrl) : null;
+    if (!m) return { ok: false, error: '照片格式不对，只支持 JPEG、PNG、WebP' };
+    if (m[2]!.length > MAX_B64) return { ok: false, error: '照片太大，请重新拍或压缩后再传' };
+    out.push({ part: p.part as Part, mime: m[1] as Photo['mime'], base64: m[2]! });
+  }
+  return { ok: true, value: out };
+}
+
+/** Per-isolate limiter: 12 identifications per 10 minutes per IP. Coarse, but it caps runaway loops. */
+const hits = new Map<string, number[]>();
+export function allow(ip: string, now = Date.now()): boolean {
+  const win = 10 * 60 * 1000;
+  const xs = (hits.get(ip) ?? []).filter(t => now - t < win);
+  if (xs.length >= 12) { hits.set(ip, xs); return false; }
+  xs.push(now); hits.set(ip, xs); return true;
+}
+export function resetLimiter() { hits.clear(); }
+
 class UpstreamError extends Error { constructor(public errors: string[]) { super('upstream'); } }

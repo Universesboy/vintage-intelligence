@@ -5,6 +5,7 @@
 // so there is nothing to delete; acknowledging stops eBay from retrying.
 
 import { handleApi } from '../src/app/api';
+import type { AiBinding } from '../src/vision/providers';
 
 export interface Env {
   EBAY_CLIENT_ID?: string;
@@ -12,6 +13,9 @@ export interface Env {
   ASSETS: { fetch(req: Request): Promise<Response> };
   EBAY_VERIFICATION_TOKEN?: string;
   EBAY_DELETION_ENDPOINT: string;
+  AI?: AiBinding;
+  VISION_PROVIDER?: string;
+  ANTHROPIC_API_KEY?: string;
 }
 
 export async function challengeResponse(code: string, token: string, endpoint: string): Promise<string> {

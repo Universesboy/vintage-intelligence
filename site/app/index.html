@@ -18,7 +18,28 @@
 <main id="main" class="app-main">
   <form id="quote-form" class="ask" novalidate>
     <h1 class="app-h1">这块表在日本店里的价格，划算吗？</h1>
-    <p class="app-lede">选型号、填店铺标价，得到同款在 eBay 五个站点的挂牌价区间、带回加拿大的到手成本，以及一个结论。拍照识别还没上线，所以型号需要你自己选。</p>
+    <p class="app-lede">拍几张照片让系统识别型号，或者直接选型号；再填店铺标价，就能得到同款在 eBay 五个站点的挂牌价区间、带回加拿大的到手成本，以及一个结论。</p>
+
+    <section class="snap" aria-labelledby="snap-h">
+      <h2 class="h2s" id="snap-h">拍照识别型号</h2>
+      <p class="meta">先拍表盘就能出候选型号。想确认型号和年代，再拍刻印：Rolex 在表耳之间，Omega 在底盖内侧，Seiko 和 Grand Seiko 在底盖外侧。照片只用于这次识别，不会保存。</p>
+      <div class="slots">
+        <label class="slot" data-part="dial"><input type="file" accept="image/*" data-part="dial"><span class="ph">表盘</span></label>
+        <label class="slot" data-part="lugs"><input type="file" accept="image/*" data-part="lugs"><span class="ph">表耳之间</span></label>
+        <label class="slot" data-part="caseback"><input type="file" accept="image/*" data-part="caseback"><span class="ph">底盖</span></label>
+        <label class="slot" data-part="movement"><input type="file" accept="image/*" data-part="movement"><span class="ph">机芯</span></label>
+      </div>
+      <button class="go alt" type="button" id="identify" disabled>识别这块表</button>
+      <p class="err" id="id-err" role="alert" hidden></p>
+      <div class="idres" id="idres" hidden aria-live="polite">
+        <p class="idhead"><span class="badge" id="id-conf"></span> <span id="id-brand"></span><span class="pre">初判</span></p>
+        <ol class="cands" id="cands"></ol>
+        <div id="retake"></div>
+        <ul class="checks" id="checks"></ul>
+        <details class="seen"><summary>照片里看到的</summary><ul id="seen"></ul></details>
+        <p class="meta" id="id-meta"></p>
+      </div>
+    </section>
 
     <label class="field">
       <span class="lab">型号</span>
@@ -82,7 +103,7 @@
     <section class="unsure">
       <h2 class="h2s">这份结果还不可靠的地方</h2>
       <ul>
-        <li><strong>原装性没有检查。</strong>拍照识别还没上线，表盘、表针、表圈、机芯是否原装，需要你在店里实物确认。所以这里不会给出“买”。</li>
+        <li><strong>原装性没有完成检查。</strong>拍照只能核对序列号年份和机芯号这类有资料的项目；表盘、表针、表圈是否原装，需要你在店里实物确认。所以这里不会给出“买”。</li>
         <li><strong>这是挂牌价，不是成交价。</strong>卖家标价通常高于最终成交价，区间偏高是常态。</li>
         <li><strong>只来自 eBay。</strong>日本乐天等来源还没接入；同一型号的不同年份、表盘版本没有再细分。</li>
         <li><strong>匹配有误差。</strong>抽查 290 条挂牌，约 95% 的“完全同款”判断正确。</li>
