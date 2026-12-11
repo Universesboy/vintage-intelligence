@@ -67,6 +67,12 @@ function kw(w: string): string {
   return w.normalize('NFKC').toUpperCase();
 }
 
+/** Parts, accessories, homages and replicas: not a complete genuine watch. */
+export function isExcludedTitle(title: string): boolean {
+  const norm = ` ${normalize(title)} `;
+  return EXCLUDE_WORDS.some(w => norm.includes(kw(w)));
+}
+
 function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
