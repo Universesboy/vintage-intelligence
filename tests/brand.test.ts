@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { analyse, parseModelOutput, resolveBrand, type ModelOutput } from '../src/vision/identify';
+import { analyse, crossCheck, parseModelOutput, resolveBrand, type ModelOutput } from '../src/vision/identify';
 import { keepTitle, roughMarket, validateMarket } from '../src/app/market';
-import { handleApi, clearMemCache } from '../src/app/api';
+import { handleApi, clearMemCache, resetLimiter } from '../src/app/api';
 import type { PriceObservation } from '../src/connectors/ebay';
 
 // Model outputs are hand-written shapes of what a vision model returns; they exercise the rule layer.
@@ -151,5 +151,33 @@ describe('retake prompts', () => {
   });
   it('mid-range watch with brand but no model asks for the case back', () => {
     expect(analyse({ ...empty, brand: 'Tissot', category: 'mid_range', brandEvidence: [mark] }).retake[0]?.part).toBe('caseback');
+  });
+});
+
+describe('cross-check of two readings (live 2026-12-11: Rado / Nine West / Waterford misreads)', () => {
+  const read = (brand: string | null) => analyse({ ...empty, brand, category: 'fashion', brandEvidence: brand ? [{ photo: 1, where: 'dial', kind: 'text', text: brand, brand }] : [] });
+  it('agreeing brands pass through', () => expect(crossCheck(read('Vivienne Westwood'), read('VIVIENNE WESTWOOD')).brand).toBe('Vivienne Westwood'));
+  it('disagreeing brands give no brand and ask for a closer photo', () => {
+    const r = crossCheck(read('Rado'), read('Vivienne Westwood'));
+    expect(r.brand).toBeNull();
+    expect(r.confidence).toBe('low');
+    expect(r.headline).toMatch(/Rado.*Vivienne Westwood/);
+    expect(r.marketQuery).toBeNull();
+    expect(r.retake[0]?.part).toBe('dial');
+  });
+  it('one reading only: brand kept but low with a warning', () => {
+    const r = crossCheck(read(null), read('Nine West'));
+    expect(r.brand).toBe('Nine West');
+    expect(r.confidence).toBe('low');
+    expect(r.checks[0]?.level).toBe('risk');
+  });
+  it('/v1/identify runs both readers and adds the cost', async () => {
+    resetLimiter();
+    const call = (brand: string, usd: number) => async () => ({ text: JSON.stringify({ brand, brandEvidence: [{ where: 'dial', kind: 'text', text: brand, brand }] }), provider: 't', model: brand, tokensIn: 10, tokensOut: 5, usd });
+    const req = new Request('https://x/v1/identify', { method: 'POST', body: JSON.stringify({ photos: [{ dataUrl: 'data:image/jpeg;base64,/9j/4AAQ' }] }) });
+    const r = await handleApi(req, {}, { vision: call('Rado', 0.001), vision2: call('Vivienne Westwood', 0.002) });
+    const j = (await r.json()) as { result: { brand: string | null }; meta: { usd: number } };
+    expect(j.result.brand).toBeNull();
+    expect(j.meta.usd).toBeCloseTo(0.003);
   });
 });

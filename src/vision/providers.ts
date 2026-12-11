@@ -28,6 +28,9 @@ const label = (p: Photo, i: number) => (p.part === 'other' ? `Photo ${i + 1}` : 
 
 export interface AiBinding { run(model: string, input: unknown): Promise<unknown> }
 
+/** Second reader for the brand cross-check: a different model family from the default. */
+export const CROSS_CHECK_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct';
+
 export async function callWorkersAi(ai: AiBinding, photos: Photo[], model = WORKERS_AI_MODEL): Promise<VisionCall> {
   const content: unknown[] = [{ type: 'text', text: VISION_PROMPT }];
   photos.forEach((p, i) => {

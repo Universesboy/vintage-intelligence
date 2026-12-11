@@ -8,8 +8,8 @@ import { PROBE_REFS } from '../kb/probe-references';
 import { fetchEcbDaily, type FxTable } from '../fx/ecb';
 import type { EbayCreds } from '../connectors/ebay';
 import type { Province, TripLength } from '../cost/landed';
-import { analyse, PARTS, parseModelOutput, type Part } from '../vision/identify';
-import { callAnthropic, callWorkersAi, WAI_MODELS, type AiBinding, type Photo, type VisionCall } from '../vision/providers';
+import { analyse, crossCheck, PARTS, parseModelOutput, type Part } from '../vision/identify';
+import { callAnthropic, callWorkersAi, WAI_MODELS, CROSS_CHECK_MODEL, type AiBinding, type Photo, type VisionCall } from '../vision/providers';
 import { roughMarket, validateMarket, type RoughMarket } from './market';
 import { buildQuote, marketBand, refId, findRefById, type MarketBand, type QuoteInput } from './quote';
 
@@ -19,7 +19,7 @@ const TRIPS = ['under_24h', '24_to_48h', '48h_plus'] as const;
 
 export interface ApiEnv {
   EBAY_CLIENT_ID?: string; EBAY_CLIENT_SECRET?: string;
-  AI?: AiBinding; VISION_PROVIDER?: string; VISION_MODEL?: string; ANTHROPIC_API_KEY?: string;
+  AI?: AiBinding; VISION_PROVIDER?: string; VISION_MODEL?: string; VISION_CROSS_CHECK?: string; ANTHROPIC_API_KEY?: string;
 }
 
 const mem = new Map<string, { at: number; value: unknown }>();
@@ -63,7 +63,7 @@ export function validateQuote(b: unknown): { ok: true; value: QuoteInput } | { o
 const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
 
-export interface Deps { fx?: () => Promise<FxTable>; band?: (refId: string, fx: FxTable) => Promise<MarketBand>; vision?: (photos: Photo[]) => Promise<VisionCall>; market?: (brand: string, query: string, fx: FxTable) => Promise<RoughMarket> }
+export interface Deps { fx?: () => Promise<FxTable>; band?: (refId: string, fx: FxTable) => Promise<MarketBand>; vision?: (photos: Photo[]) => Promise<VisionCall>; vision2?: (photos: Photo[]) => Promise<VisionCall>; market?: (brand: string, query: string, fx: FxTable) => Promise<RoughMarket> }
 
 export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Promise<Response> {
   const url = new URL(req.url);
@@ -78,25 +78,39 @@ export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Pro
     const v = validatePhotos(body);
     if (!v.ok) return json({ error: v.error }, 400);
     const provider = (env.VISION_PROVIDER ?? 'workers-ai').toLowerCase();
+    const asked = url.searchParams.get('model');
     const run = deps.vision ?? ((p: Photo[]) => {
       if (provider === 'anthropic') {
         if (!env.ANTHROPIC_API_KEY) throw new ConfigError('服务器还没配置 Claude 密钥');
         return callAnthropic(env.ANTHROPIC_API_KEY, p);
       }
       if (!env.AI) throw new ConfigError('服务器还没开通 Workers AI');
-      const asked = url.searchParams.get('model');
       const model = asked && WAI_MODELS[asked] ? asked : env.VISION_MODEL && WAI_MODELS[env.VISION_MODEL] ? env.VISION_MODEL : undefined;
       return callWorkersAi(env.AI, p, model);
     });
+    // Workers AI default: a second, different model reads the same photos and the brand must agree.
+    const second = deps.vision2 ?? (deps.vision || provider === 'anthropic' || asked || !env.AI || env.VISION_CROSS_CHECK === 'off'
+      ? undefined : (p: Photo[]) => callWorkersAi(env.AI!, p, CROSS_CHECK_MODEL));
     const t0 = Date.now();
     let call: VisionCall;
-    try { call = await run(v.value); } catch (e) {
+    let call2: VisionCall | null = null;
+    try {
+      const [c1, c2] = await Promise.all([run(v.value), second ? second(v.value).catch(() => null) : Promise.resolve(null)]);
+      call = c1; call2 = c2;
+    } catch (e) {
       if (e instanceof ConfigError) return json({ error: e.message }, 503);
       return json({ error: '识别服务暂时不可用，请稍后再试，或先手动选型号', detail: String(e).slice(0, 200) }, 502);
     }
+    const parts = v.value.map(p => p.part);
     const out = parseModelOutput(call.text);
-    if (!out) return json({ error: '没能读懂识别结果，请重拍一张更清楚的照片，或先手动选型号' }, 502);
-    const result = analyse(out, v.value.map(p => p.part));
+    const out2 = call2 ? parseModelOutput(call2.text) : null;
+    if (!out && !out2) return json({ error: '没能读懂识别结果，请重拍一张更清楚的照片，或先手动选型号' }, 502);
+    const r1 = out ? analyse(out, parts) : null, r2 = out2 ? analyse(out2, parts) : null;
+    const result = r1 && r2 ? crossCheck(r1, r2) : (r1 ?? r2)!;
+    if (call2) {
+      const usd = call.usd !== null && call2.usd !== null ? call.usd + call2.usd : null;
+      call = { ...call, model: `${call.model} + ${call2.model}`, usd, tokensIn: (call.tokensIn ?? 0) + (call2.tokensIn ?? 0), tokensOut: (call.tokensOut ?? 0) + (call2.tokensOut ?? 0) };
+    }
     return json({ result, meta: { provider: call.provider, model: call.model, ms: Date.now() - t0, tokensIn: call.tokensIn, tokensOut: call.tokensOut, usd: call.usd } });
   }
   if (url.pathname === '/v1/market') {
