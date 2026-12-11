@@ -201,3 +201,4 @@ p { margin: 0 0 1rem; }
 @media (prefers-reduced-motion: reduce) {
   .dial .hand { animation: none; }
 }
+.hero.solo { display: block; }
