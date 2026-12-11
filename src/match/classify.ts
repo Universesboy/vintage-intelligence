@@ -48,7 +48,8 @@ const EXCLUDE_WORDS = [
   // Parts in other languages and part names seen in the 2026-12-11 audit sample.
   'CASE BACK', 'CASEBACK', 'GEHÄUSEBODEN', 'LÜNETTENEINSATZ', ' ZEIGER', ' KRONE', ' CORONA ', ' BLENDE', ' TEIL',
   'BOITIER', ' CASSA ', 'HOLDER RING', 'BRACELET LINKS', 'LINKS BRACELET', 'LINKS ONLY', 'HANDS SUIT',
-  'HANDS SET', 'HAND SET', 'CROWN SET', 'NIPPLE DIAL,', 'HOMAGE', 'REPLICA', 'TRIBUTE', 'INSPIRED', ' STYLE ', 'NH35', 'NH36', 'SEIKO MOD', 'CUSTOM BUILD',
+  'HANDS SET', 'HAND SET', 'CROWN SET', 'NIPPLE DIAL,', 'BACK CASE', ' GEHÄUSE ', 'GLIEDERARMBAND',
+  'WERBUNG', 'PROOF DIAL', 'WARRANTY GUARANTEE', ' CASE ONLY', 'LÜNETTE BAKELIT', 'HOMAGE', 'REPLICA', 'TRIBUTE', 'INSPIRED', ' STYLE ', 'NH35', 'NH36', 'SEIKO MOD', 'CUSTOM BUILD',
   '文字盤のみ', 'ベゼルのみ', '箱のみ', '空箱', 'ケースのみ', 'ブレスのみ', 'ベルトのみ', '部品', 'パーツ',
   'ジャンク', 'オマージュ', '冊子', 'タグのみ', 'ギャラのみ',
 ];
