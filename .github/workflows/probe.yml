@@ -6,7 +6,7 @@ on:
         description: "How many references to probe (blank = all)"
         required: false
 permissions:
-  contents: read
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -32,3 +32,20 @@ jobs:
           name: probe-output
           path: out/
           if-no-files-found: warn
+      - name: Save results to the probe-results branch
+        if: always()
+        run: |
+          [ -d out ] || exit 0
+          mkdir -p /tmp/res && cp -r out/. /tmp/res/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin probe-results || true
+          if git rev-parse --verify origin/probe-results >/dev/null 2>&1; then
+            git switch -c probe-results origin/probe-results
+          else
+            git switch --orphan probe-results
+          fi
+          git rm -rq --cached . 2>/dev/null || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          mkdir -p runs && cp -r /tmp/res/. runs/
+          git add runs && git commit -qm "Probe run ${{ github.run_id }}" && git push -q origin probe-results
