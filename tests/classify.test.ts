@@ -85,3 +85,40 @@ describe('parts listings (probe 2026-12-11 findings)', () => {
     expect(classify('1967 Rolex Explorer 1016 Steel Watch Box Papers', r1016).level).toBe('exact');
   });
 });
+
+describe('audit sample 2026-12-11 (10 random exact matches per reference)', () => {
+  const get = (r: string) => PROBE_REFS.find(x => x.ref === r)!;
+  it.each([
+    ['rolex 1680 Submariner Date 24-704-0 Corona Krone', '1680'],
+    ['Rolex Org. Zeiger Ref. 1680', '1680'],
+    ['Omega vintage Seamaster 300  hands suit - ref 165.014, 165.024.', '165.024'],
+    ['Original Omega Seamaster 300 Gehäuseboden Caseback 165.024 112ST1650024', '165.024'],
+    ['OMEGA SEAMASTER 300 LINKS BRACELET NEW OLD STOCK REF. 165.024 "VINTAGE 60´S"', '165.024'],
+    ['Original Omega Seamaster 300 Lünette Bezel 165.024 166.024 082ST1660324', '165.024'],
+    ['Omega Speedmaster 321 Movement Holder Ring  - 2998 - 105.012 105.003 new', '105.012'],
+    ['Grand Seiko 44GS 44KS 4420-9000 Case Back King Seiko', '4420-9000'],
+    ['Seiko SKX007 SKX399 SKX173 7s26-0020 Serie Original Blende Teil. 8601 469A. NOS', '7S26-0020'],
+  ])('excludes part listing: %s', (title, r) => {
+    expect(classify(title, get(r)).level).toBe('excluded');
+  });
+  it('treats "16610 LV" as the LV model, not 16610', () => {
+    expect(classify('ROLEX Vintage 40mm Stainless SUBMARINER Green Bezel KERMIT 16610 LV', get('16610')).level).toBe('unrelated');
+  });
+  it('still accepts full watches from the sample', () => {
+    expect(classify('Rolex Red Submariner 1680 MARK VI Stainless Steel 40mm Automatic Men\'s Watch', get('1680')).level).toBe('exact');
+    expect(classify('Rolex Submariner Date 16610 40mm Black Dial Stainless Steel Oyster 2006', get('16610')).level).toBe('exact');
+    expect(classify('OMEGA Seamaster 300 - 165.024 - Great Condition - 1968', get('165.024')).level).toBe('exact');
+  });
+});
+
+describe('German bezel / seconds-hand wording', () => {
+  const get = (r: string) => PROBE_REFS.find(x => x.ref === r)!;
+  it('keeps full watches that mention the bezel or seconds hand', () => {
+    expect(classify('Rolex Submariner 1680 Stahl, schwarzes Zifferblatt, schwarze Lünette, Datum, 200m', get('1680')).level).toBe('exact');
+    expect(classify('ROLEX SUBMARINER Date 16610 schwarz U Nummer Sekundenzeiger Herren', get('16610')).level).toBe('exact');
+  });
+  it('excludes bare bezels', () => {
+    expect(classify('Rolex Gmt Master 2 16710 Schwarze Lünette', get('16710')).level).toBe('excluded');
+    expect(classify('VERBLASSTE ROLEX LÜNETTENEINSATZ FÜR GMT 1675 CAL.1570 (ROTE RÜCKSEITE)', get('1675')).level).toBe('excluded');
+  });
+});

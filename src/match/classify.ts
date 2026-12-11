@@ -45,7 +45,10 @@ const EXCLUDE_WORDS = [
   'BOOKLET', 'MANUAL ONLY', 'PAPERS ONLY', 'TAG ONLY', 'FITS ', 'FOR ROLEX', 'FOR OMEGA', 'FOR SEIKO',
   'WATCH PART', ' PART FOR', ' PARTS ', 'WINDING STEM', ' STEM ', 'CRYSTAL', 'GASKET', 'SPRING BAR',
   'END LINK', 'ENDLINK', 'BEZEL ONLY', 'GENUINE CROWN', '600-0 CROWN', 'CROWN 6MM', 'CROWN 7MM',
-  'HOMAGE', 'REPLICA', 'TRIBUTE', 'INSPIRED', ' STYLE ', 'NH35', 'NH36', 'SEIKO MOD', 'CUSTOM BUILD',
+  // Parts in other languages and part names seen in the 2026-12-11 audit sample.
+  'CASE BACK', 'CASEBACK', 'GEHÄUSEBODEN', 'LÜNETTENEINSATZ', ' ZEIGER', ' KRONE', ' CORONA ', ' BLENDE', ' TEIL',
+  'BOITIER', ' CASSA ', 'HOLDER RING', 'BRACELET LINKS', 'LINKS BRACELET', 'LINKS ONLY', 'HANDS SUIT',
+  'HANDS SET', 'HAND SET', 'CROWN SET', 'NIPPLE DIAL,', 'HOMAGE', 'REPLICA', 'TRIBUTE', 'INSPIRED', ' STYLE ', 'NH35', 'NH36', 'SEIKO MOD', 'CUSTOM BUILD',
   '文字盤のみ', 'ベゼルのみ', '箱のみ', '空箱', 'ケースのみ', 'ブレスのみ', 'ベルトのみ', '部品', 'パーツ',
   'ジャンク', 'オマージュ', '冊子', 'タグのみ', 'ギャラのみ',
 ];
@@ -57,6 +60,11 @@ const MODIFIED_WORDS = [
   'FRANKEN', 'GENERIC', 'リダン', 'リダイアル', '社外', '後年', '交換', 'サービスダイアル', 'サービス文字盤',
   'アフター', '純正ではない',
 ];
+
+/** Keyword form for matching: like normalize() but keeps edge spaces, which mark word boundaries. */
+function kw(w: string): string {
+  return w.normalize('NFKC').toUpperCase();
+}
 
 function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -72,9 +80,17 @@ export function findRef(norm: string, ref: ProbeRef): { suffix: string } | null 
   const text = norm.replace(/REF\.?\s*/g, 'REF ');
   const spellings = [ref.ref, ...(ref.aliases ?? [])].map(s => normalize(s));
   for (const sp of spellings) {
-    const re = new RegExp(`(?<![0-9A-Z])${escapeRe(sp)}(?![0-9])([A-Z]*)`, 'g');
+    // Suffix may be glued ("16610LV") or follow a space/hyphen ("16610 LV"); a separated suffix
+    // only counts when it is one the reference list knows about (see distinctFrom).
+    const re = new RegExp(`(?<![0-9A-Z])${escapeRe(sp)}(?![0-9])([A-Z]*)(?:[ -]([A-Z]{1,3})(?![A-Z0-9]))?`, 'g');
     const m = re.exec(text);
-    if (m) return { suffix: m[1] ?? '' };
+    if (m) {
+      const glued = m[1] ?? '';
+      const spaced = m[2] ?? '';
+      const known = (ref.distinctFrom ?? []).map(normalize);
+      if (!glued && spaced && known.includes(normalize(ref.ref) + spaced)) return { suffix: spaced };
+      return { suffix: glued };
+    }
   }
   return null;
 }
@@ -88,8 +104,13 @@ export function classify(title: string, ref: ProbeRef, otherRefsSameFamily: Prob
     || (ref.brand === 'Grand Seiko' && BRAND_WORDS.Seiko.some(w => norm.includes(w)) && norm.includes(normalize(ref.family)));
   if (!brandOk) return { level: 'unrelated', reasons: ['brand not in title'] };
 
-  const excl = EXCLUDE_WORDS.find(w => norm.includes(normalize(w)));
+  const excl = EXCLUDE_WORDS.find(w => norm.includes(kw(w)));
   if (excl) return { level: 'excluded', reasons: [`exclude keyword: ${excl.trim()}`] };
+  // "Lünette" (bezel) is a part on its own, but full-watch listings describe it too
+  // ("schwarzes Zifferblatt, schwarze Lünette"). Exclude only without full-watch words.
+  if (norm.includes('LÜNETTE') && !/ZIFFERBLATT| UHR|DATUM|HERREN|AUTOMATIK/.test(norm)) {
+    return { level: 'excluded', reasons: ['exclude keyword: LÜNETTE (no full-watch words)'] };
+  }
 
   // Parts sellers list every compatible reference ("for 1016 1500 1600 1601 1603 1655").
   // A real watch listing names one or two references; three or more distinct 4–6 digit numbers
@@ -106,7 +127,7 @@ export function classify(title: string, ref: ProbeRef, otherRefsSameFamily: Prob
     const conflict = otherRefsSameFamily.find(o => o.ref !== ref.ref && findRef(norm, o));
     if (conflict) reasons.push(`also mentions ${conflict.ref}`);
     if (hit.suffix) reasons.push(`unknown suffix ${hit.suffix}`);
-    const mod = MODIFIED_WORDS.find(w => norm.includes(normalize(w)));
+    const mod = MODIFIED_WORDS.find(w => norm.includes(kw(w)));
     if (mod) reasons.push(`modified: ${mod}`);
     return { level: reasons.length ? 'near' : 'exact', reasons: reasons.length ? reasons : ['ref + brand in title'] };
   }
