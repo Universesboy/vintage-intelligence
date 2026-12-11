@@ -3,3 +3,4 @@ out/
 .env
 .dev.vars
 out-raw/
+.wrangler/
