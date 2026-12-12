@@ -19,7 +19,8 @@ for (const [name, files] of Object.entries(sets)) {
   const j = (await r.json()) as { result?: { headline: string; brand: string | null; confidence: string; movement: unknown }; meta?: { usd: number | null }; error?: string };
   const b = j.result?.brand ?? null;
   // Unknown brand is acceptable (asks for a retake); a wrong brand is a failure.
-  const fail = !r.ok || (b !== null && b !== 'Vivienne Westwood');
+  // A brand shown as a firm answer must be right; '可能是 X，还不确定' is allowed.
+  const fail = !r.ok || (b !== null && b !== 'Vivienne Westwood' && !/还不确定/.test(j.result?.headline ?? ''));
   if (fail) bad++;
   console.log(`${fail ? 'FAIL' : 'ok  '} ${name.padEnd(15)} ${r.status} ${((Date.now() - t0) / 1000).toFixed(1)}s  ${j.result ? `${j.result.confidence} · ${j.result.headline}` : j.error}  usd=${j.meta?.usd ?? '?'}`);
 }

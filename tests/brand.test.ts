@@ -169,6 +169,8 @@ describe('cross-check of two readings (live 2026-12-11: Rado / Nine West / Water
     const r = crossCheck(read(null), read('Nine West'));
     expect(r.brand).toBe('Nine West');
     expect(r.confidence).toBe('low');
+    expect(r.headline).toBe('可能是 Nine West，还不确定');
+    expect(r.marketQuery).toBeNull();
     expect(r.checks[0]?.level).toBe('risk');
   });
   it('/v1/identify runs both readers and adds the cost', async () => {
