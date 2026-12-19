@@ -64,6 +64,8 @@ describe('item prices: same vs similar', () => {
     expect(sameItem("Vintage Levi's 70505 Big E jacket", '70505')).toBe(true);
     expect(sameItem("Vintage Levi's trucker jacket", '70505')).toBe(false);
     expect(sameItem('anything', undefined)).toBe(false);
+    expect(sameItem('Omega Seamaster 300M Chrono 2225.80 blue', '2225.80.00')).toBe(true);
+    expect(sameItem('Omega Seamaster 300M 2531.80', '2225.80.00')).toBe(false);
   });
   it('uses same-item titles when there are at least 4, else says the band is similar items', () => {
     const l = (cad: number, same: boolean, m = 'EBAY_US') => ({ title: 't', url: 'u', marketplace: m, amount: cad, currency: 'CAD', cad, condition: null, same });
@@ -111,5 +113,21 @@ describe('/v1/identify item stage', () => {
     const j = (await r.json()) as { result: { headline: string } };
     expect(r.status).toBe(200);
     expect(j.result.headline).toMatch(/包/);
+  });
+});
+
+describe('regressions from the 2026-12-19 live run', () => {
+  it('no item: no graded rows and no dial-specific advice', async () => {
+    const { analyse } = await import('../src/vision/identify');
+    const { findingsFor } = await import('../src/app/advice');
+    const r = analyse({ subject: 'no_item', brand: null, candidates: [], era: null, engravings: [], features: [], quality: [] }, []);
+    expect(findingsFor(r)).toEqual([]);
+    expect(r.retake[0]?.why).not.toMatch(/表盘/);
+  });
+  it('brand hidden but a look-alike reference: says it is only a guess', async () => {
+    const { analyse } = await import('../src/vision/identify');
+    const r = analyse({ subject: 'watch', brand: null, candidates: [{ ref: '2225.80', reason: 'design' }], era: null, engravings: [], features: [], quality: [] }, []);
+    expect(r.confidence).toBe('low');
+    expect(r.valueNote).toMatch(/2225\.80.*推测/);
   });
 });

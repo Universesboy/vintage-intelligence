@@ -39,7 +39,7 @@ describe('regression 2026-12-11: Vivienne Westwood with a Seiko 7N43 movement (C
     expect(r.headline).toBe('Vivienne Westwood 时装表，Seiko 7N43 石英机芯代工');
     expect(r.valueNote).toMatch(/不属于收藏级/);
     expect(r.candidates[0]?.movementCode).toBe(true);
-    expect(r.marketQuery).toEqual({ brand: 'Vivienne Westwood', query: '' });
+    expect(r.marketQuery).toEqual({ brand: 'Vivienne Westwood', kind: 'watch', line: undefined, query: '' });
   });
   it('model says Seiko but only evidence is a dial logo of another brand → that brand, flagged', () => {
     const r = resolveBrand({ ...asSeenLive, brandEvidence: [{ photo: 1, where: 'dial', kind: 'logo', text: 'orb', brand: 'Vivienne Westwood' }] });

@@ -404,13 +404,13 @@ export function analyse(out: ModelOutput, parts: Part[] = []): IdentifyResult {
     headline = `${name} ${CATEGORY_ZH[category]}` + (mvText ? `，${mvText}` : '');
   }
   let valueNote: string;
-  if (!brand) valueNote = '先补拍一张清楚的表盘，认出品牌后才能给价格参考。';
+  if (!brand) valueNote = top ? `表盘上的品牌字样被遮住或看不清。外观像 ${top.ref}，但这只是推测。请正对表盘、避开指针遮挡再拍一张，认出品牌后才能给价格参考。` : '先补拍一张清楚的表盘，认出品牌后才能给价格参考。';
   else if (top?.refId) valueNote = '这款在支持估价的型号里：填上店铺标价，就能算带回加拿大的到手成本和值不值。';
   else if (category === 'fashion' || category === 'mass_market' || category === 'smart') valueNote = '不属于收藏级：这类表的二手价通常明显低于新表原价，买卖主要看品相和自己喜不喜欢。下面是 eBay 上相近挂牌价参考。';
   else valueNote = '下面是 eBay 上相近挂牌价参考；型号没有逐条核实，只能看大致区间。';
 
   const marketQuery = brand && !top?.refId
-    ? { brand, query: [collection && !brandKey(collection).includes(brandKey(brand)) ? collection : '', top && !top.movementCode ? top.ref : ''].filter(Boolean).join(' ') }
+    ? { brand, kind: 'watch' as const, line: top && !top.movementCode ? top.ref : undefined, query: [collection && !brandKey(collection).includes(brandKey(brand)) ? collection : '', top && !top.movementCode ? top.ref : ''].filter(Boolean).join(' ') }
     : null;
 
   return {
@@ -429,7 +429,7 @@ function notAWatch(out: ModelOutput, subject: Subject): IdentifyResult {
     headline: none ? '照片里没有找到商品' : `这看起来是${SUBJECT_ZH[subject]}，不是手表`,
     valueNote: none ? '请把要看的商品放在画面中间，光线充足，再拍一张。' : '如果拍的就是手表，请正对表盘再拍一张。',
     engravings: out.engravings, features: out.features, quality: out.quality, checks: [],
-    retake: none ? [RETAKE_DIAL] : [],
+    retake: none ? [{ part: 'other', why: '照片里没有看到商品。请把手表或衣物放在画面中间，光线充足，靠近一点再拍。', ja: '商品を撮影させていただけますか？' }] : [],
   };
 }
 
