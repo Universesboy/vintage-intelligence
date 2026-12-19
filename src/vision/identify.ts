@@ -250,7 +250,7 @@ export interface IdentifyResult {
   confidence: Confidence;
   era: { from: number; to: number } | null;
   /** Free-text search for a rough market price when no supported reference matched. */
-  marketQuery: { brand: string; query: string } | null;
+  marketQuery: { brand: string; query: string; kind?: 'watch' | 'item'; line?: string } | null;
   engravings: ModelOutput['engravings'];
   features: ModelOutput['features'];
   quality: ModelOutput['quality'];

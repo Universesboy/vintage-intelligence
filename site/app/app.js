@@ -333,7 +333,10 @@
       c.sources.forEach(function (s) { var a = el('a', null, '出处：' + s.title); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(el('br')); li.appendChild(a); });
       rk.appendChild(li);
     });
-    if (!rk.children.length) rk.appendChild(el('li', 'info', watch ? '照片里没有发现和资料对不上的地方。这不等于没有问题，只是照片能检查的项目有限。' : '这类商品目前不做风险检查。'));
+    if (!rk.children.length) rk.appendChild(el('li', 'info', watch ? '照片里没有发现和资料对不上的地方。这不等于没有问题，只是照片能检查的项目有限。' : '照片里能看到的成色和细节写在“识别结果”的真伪一行和“照片里看到的细节”里。'));
+    $('caution').textContent = watch
+      ? '照片分析不能确认真伪。表盘是否翻新、表针表冠是否更换、机芯是否原装，都需要实物或开盖检查；贵重的表请找专业店实物鉴定。'
+      : '照片分析不能确认真伪。仿品和复刻款要看吊牌、缝线、五金刻字和材质的实物细节；贵重的包和鞋请找专业鉴定。';
 
     // Price
     var sup = r.candidates.filter(function (c) { return c.refId; })[0];
@@ -351,7 +354,7 @@
     // To verify: retakes + unknown findings
     var nd = $('nudge'); nd.textContent = ''; nd.hidden = !r.retake.length;
     r.retake.forEach(function (t) {
-      nd.appendChild(el('p', 'nudge-h', '补拍' + (PART[t.part] || t.part) + '，能让结果更准'));
+      nd.appendChild(el('p', 'nudge-h', t.part === 'other' ? '补拍一张，能让结果更准' : '补拍' + (PART[t.part] || t.part) + '，能让结果更准'));
       nd.appendChild(el('p', null, t.why));
       var d = el('details'); d.appendChild(el('summary', null, '怎么跟店员说（日语）'));
       var ja = el('p', 'ja', t.ja); ja.lang = 'ja'; d.appendChild(ja);
@@ -421,9 +424,9 @@
 
   function loadMarket(ask) {
     var r = current.result, pr = $('id-price');
-    if (!ask) { pr.textContent = ''; pr.appendChild(el('p', 'meta loading', '正在查 eBay 美国站和加拿大站的相近挂牌价…')); }
+    if (!ask) { pr.textContent = ''; pr.appendChild(el('p', 'meta loading', '正在查 eBay 美国、加拿大、英国、德国、澳洲五个站点的挂牌价…')); }
     var risk = r.checks.some(function (c) { return c.level === 'risk' && (c.kind === 'serial_year' || c.kind === 'caliber'); });
-    var body = { brand: r.marketQuery.brand, query: r.marketQuery.query, context: { confidence: r.confidence, sourcedRisk: risk } };
+    var body = { brand: r.marketQuery.brand, query: r.marketQuery.query, kind: r.marketQuery.kind || 'watch', line: r.marketQuery.line, context: { confidence: r.confidence, sourcedRisk: risk } };
     if (ask) body.ask = ask;
     var btn = $('ask-go'); btn.disabled = true; btn.setAttribute('aria-busy', 'true');
     return fetch('/v1/market', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -438,28 +441,40 @@
       .then(function () { btn.disabled = false; btn.removeAttribute('aria-busy'); });
   }
 
+  var SITE_ZH = { EBAY_US: '美国', EBAY_CA: '加拿大', EBAY_GB: '英国', EBAY_DE: '德国', EBAY_AU: '澳洲' };
   function drawMarket(m) {
     var pr = $('id-price'); pr.textContent = '';
     if (!m.n || m.median == null) { pr.appendChild(el('p', 'meta', 'eBay 上暂时没有找到足够的 “' + m.q + '” 挂牌，给不出价格区间。')); return; }
     var big = el('p', 'band');
-    var lab = el('span', 'lab2'); lab.appendChild(term(m.usedOnly ? '二手' : '含新品', m.usedOnly ? '挂牌价' : '挂牌价')); lab.appendChild(document.createTextNode(' 挂牌价 · 中间一半'));
+    var lab = el('span', 'lab2');
+    lab.appendChild(term(m.exact ? '同款' : '相近款')); lab.appendChild(document.createTextNode((m.usedOnly ? ' · 二手' : ' · 含新品') + ' · '));
+    lab.appendChild(term('挂牌价')); lab.appendChild(document.createTextNode(' · ')); lab.appendChild(term('中间一半', 'P25–P75'));
     big.appendChild(lab);
     big.appendChild(el('strong', null, m.n >= 4 ? 'CAD ' + cad(m.p25) + ' – ' + cad(m.p75) : '约 CAD ' + cad(m.median)));
     pr.appendChild(big);
     var note = el('p', 'meta');
-    note.appendChild(document.createTextNode('eBay 美国站和加拿大站搜索 “' + m.q + '” 的 ' + m.n + ' 条' + (m.usedOnly ? '二手' : '') + '挂牌，'));
-    note.appendChild(term('中位数')); note.appendChild(document.createTextNode(' CAD ' + cad(m.median) + '。这是'));
-    note.appendChild(term('挂牌价')); note.appendChild(document.createTextNode('，不是'));
-    note.appendChild(term('成交价')); note.appendChild(document.createTextNode('；比较的是'));
-    note.appendChild(term('相近款')); note.appendChild(document.createTextNode('，没有逐条核实是不是同一型号。'));
+    note.appendChild(document.createTextNode('搜索 “' + m.q + '”：' + (m.exact ? '标题对得上款式的同款 ' + m.n + ' 条' : '相近款 ' + m.n + ' 条' + (m.exactN ? '（其中标题对得上款式的只有 ' + m.exactN + ' 条，不够单独算）' : '')) + '，'));
+    note.appendChild(term('中位数')); note.appendChild(document.createTextNode(' CAD ' + cad(m.median) + '。这是卖家要价，不是'));
+    note.appendChild(term('成交价')); note.appendChild(document.createTextNode('，成交通常更低。'));
     pr.appendChild(note);
+    if (m.bySite && m.bySite.length) {
+      var tb = el('table', 'sites'), cap = el('caption', null, '各国站点对比（中位数，已换算加元）'); tb.appendChild(cap);
+      var body = el('tbody');
+      m.bySite.forEach(function (x) {
+        var tr = el('tr'), th = el('th', null, SITE_ZH[x.marketplace] || x.marketplace); th.scope = 'row';
+        tr.appendChild(th); tr.appendChild(el('td', null, x.n + ' 条')); tr.appendChild(el('td', 'num', x.median != null ? 'CAD ' + cad(x.median) : '—'));
+        body.appendChild(tr);
+      });
+      tb.appendChild(body); pr.appendChild(tb);
+      pr.appendChild(el('p', 'meta', '条数少于 4 的站点只能参考。eBay 没有日本站，日本二手店价格目前查不到。挂牌价不含运费和进口税。'));
+    }
     if (m.listings && m.listings.length) {
       var d = el('details'); d.appendChild(el('summary', null, '看 eBay 上的挂牌（' + m.listings.length + ' 条）'));
       var ol = el('ol', 'listings');
       m.listings.forEach(function (l) {
         var li = el('li'), a = el('a'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener nofollow';
         a.appendChild(el('span', 't', l.title)); a.appendChild(el('span', 'p', l.currency + ' ' + Math.round(l.amount).toLocaleString('en-US')));
-        a.appendChild(el('span', 's', (l.marketplace === 'EBAY_CA' ? '加拿大站' : '美国站') + ' · 约 CAD ' + cad(l.cad) + (l.condition ? ' · ' + l.condition : '')));
+        a.appendChild(el('span', 's', (SITE_ZH[l.marketplace] || l.marketplace) + '站 · ' + (l.same ? '同款' : '相近款') + ' · 约 CAD ' + cad(l.cad) + (l.condition ? ' · ' + l.condition : '')));
         li.appendChild(a); ol.appendChild(li);
       });
       d.appendChild(ol); pr.appendChild(d);

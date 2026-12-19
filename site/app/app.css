@@ -270,3 +270,9 @@
 .hist-t strong { display: block; font-size: .95rem; overflow-wrap: anywhere; }
 .hist-t small { color: var(--ink-soft); font-size: .8rem; }
 .hist-del, .linkish { font: inherit; font-size: .85rem; background: none; border: 0; color: var(--ink-soft); text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0 .4rem; }
+
+.sites { width: 100%; border-collapse: collapse; margin: .75rem 0 0; font-size: .92rem; background: transparent; }
+.sites caption { text-align: left; font-weight: 700; padding-bottom: .35rem; caption-side: top; }
+.sites th, .sites td { padding: .4rem 0; border-top: 1px solid var(--line); text-align: left; font-weight: 500; }
+.sites td { color: var(--ink-soft); }
+.sites td.num { text-align: right; font-weight: 700; color: var(--dial); font-variant-numeric: tabular-nums; }

@@ -91,7 +91,7 @@ describe('not a watch', () => {
 describe('/v1/market and /v1/quote', () => {
   beforeEach(() => { resetLimiter(); clearMemCache(); });
   const post = (path: string, b: unknown) => new Request('https://x' + path, { method: 'POST', body: JSON.stringify(b), headers: { 'CF-Connecting-IP': '9.9.9.9' } });
-  const market = async () => ({ q: 'Casio F-91W', fetchedAt: '', fxDate: fx.date, n: 7, dropped: 0, p25: 20, median: 25, p75: 30, usedOnly: true, listings: [], errors: [] });
+  const market = async () => ({ q: 'Casio F-91W', fetchedAt: '', fxDate: fx.date, n: 7, dropped: 0, p25: 20, median: 25, p75: 30, usedOnly: true, exact: false, exactN: 0, similarN: 7, bySite: [], listings: [], errors: [] });
   it('search text names the brand once', () => {
     expect(marketQueryText('Vivienne Westwood', 'Vivienne Westwood watch')).toBe('Vivienne Westwood watch');
     expect(marketQueryText('Casio', 'F-91W')).toBe('Casio F-91W');

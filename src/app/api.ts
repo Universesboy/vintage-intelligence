@@ -10,7 +10,8 @@ import type { EbayCreds } from '../connectors/ebay';
 import type { Province, TripLength } from '../cost/landed';
 import { analyse, crossCheck, PARTS, parseModelOutput, type Part } from '../vision/identify';
 import { callAnthropic, callWorkersAi, WAI_MODELS, CROSS_CHECK_MODEL, type AiBinding, type Photo, type VisionCall } from '../vision/providers';
-import { roughMarket, validateMarket, type RoughMarket } from './market';
+import { roughMarket, validateMarket, type RoughMarket, type MarketInput } from './market';
+import { ITEM_PROMPT, ITEM_SUBJECTS, analyseItem, parseItemOutput } from '../vision/item';
 import { advise, findingsFor, tierFromVerdict, TIER_ZH } from './advice';
 import { convert } from '../fx/ecb';
 import { buildQuote, marketBand, refId, findRefById, type MarketBand, type QuoteInput } from './quote';
@@ -65,7 +66,7 @@ export function validateQuote(b: unknown): { ok: true; value: QuoteInput } | { o
 const json = (data: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...extra } });
 
-export interface Deps { fx?: () => Promise<FxTable>; band?: (refId: string, fx: FxTable) => Promise<MarketBand>; vision?: (photos: Photo[]) => Promise<VisionCall>; vision2?: (photos: Photo[]) => Promise<VisionCall>; market?: (brand: string, query: string, fx: FxTable) => Promise<RoughMarket> }
+export interface Deps { item?: (photos: Photo[]) => Promise<VisionCall>; fx?: () => Promise<FxTable>; band?: (refId: string, fx: FxTable) => Promise<MarketBand>; vision?: (photos: Photo[]) => Promise<VisionCall>; vision2?: (photos: Photo[]) => Promise<VisionCall>; market?: (i: MarketInput, fx: FxTable) => Promise<RoughMarket> }
 
 export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Promise<Response> {
   const url = new URL(req.url);
@@ -116,6 +117,22 @@ export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Pro
       const usd = call.usd !== null && call2.usd !== null ? call.usd + call2.usd : null;
       call = { ...call, model: `${call.model} + ${call2.model}`, usd, tokensIn: (call.tokensIn ?? 0) + (call2.tokensIn ?? 0), tokensOut: (call.tokensOut ?? 0) + (call2.tokensOut ?? 0) };
     }
+    // Clothing, shoes, bags: a second, item-specific reading of the same photos.
+    if (ITEM_SUBJECTS.includes(result.subject)) {
+      const runItem = deps.item ?? ((p: Photo[]) => provider === 'anthropic' && env.ANTHROPIC_API_KEY
+        ? callAnthropic(env.ANTHROPIC_API_KEY, p, ITEM_PROMPT)
+        : env.AI ? callWorkersAi(env.AI, p, undefined, ITEM_PROMPT) : Promise.reject(new ConfigError('服务器还没开通识别服务')));
+      try {
+        const ic = await runItem(v.value);
+        const io = parseItemOutput(ic.text);
+        if (io) {
+          const usd = call.usd !== null && ic.usd !== null ? call.usd + ic.usd : null;
+          call = { ...call, usd, tokensIn: (call.tokensIn ?? 0) + (ic.tokensIn ?? 0), tokensOut: (call.tokensOut ?? 0) + (ic.tokensOut ?? 0) };
+          const item = analyseItem({ ...io, subject: ITEM_SUBJECTS.includes(io.subject) ? io.subject : result.subject });
+          return json({ result: item, meta: { provider: call.provider, model: call.model, ms: Date.now() - t0, tokensIn: call.tokensIn, tokensOut: call.tokensOut, usd: call.usd } });
+        }
+      } catch (e) { console.error('item stage', String(e).slice(0, 300)); }
+    }
     return json({ result: { ...result, findings: findingsFor(result) }, meta: { provider: call.provider, model: call.model, ms: Date.now() - t0, tokensIn: call.tokensIn, tokensOut: call.tokensOut, usd: call.usd } });
   }
   if (url.pathname === '/v1/market') {
@@ -129,16 +146,16 @@ export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Pro
     const creds: EbayCreds = { clientId: env.EBAY_CLIENT_ID ?? '', clientSecret: env.EBAY_CLIENT_SECRET ?? '' };
     try {
       const fx = (await cached('fx:ecb', deps.fx ?? fetchEcbDaily)).value;
-      const key = `market:v1:${(v.value.brand + '|' + v.value.query).toLowerCase()}`;
+      const key = `market:v2:${[v.value.kind, v.value.brand, v.value.query, v.value.line ?? ''].join('|').toLowerCase()}`;
       const m = await cached(key, async () => {
-        const r = deps.market ? await deps.market(v.value.brand, v.value.query, fx) : await roughMarket(v.value, creds, fx);
+        const r = deps.market ? await deps.market(v.value, fx) : await roughMarket(v.value, creds, fx);
         if (r.n === 0 && r.errors.length) throw new UpstreamError(r.errors);
         return r;
       });
       const ctx = v.value.context ?? { confidence: 'low' as const, sourcedRisk: false };
       let askCad: number | null = null;
       if (v.value.ask) { try { askCad = Math.round(convert(v.value.ask.amount, v.value.ask.currency, 'CAD', fx)); } catch { return json({ error: '不支持这个币种' }, 400); } }
-      const advice = advise({ askCad, band: m.value, exact: false, confidence: ctx.confidence, sourcedRisk: ctx.sourcedRisk });
+      const advice = advise({ askCad, band: m.value, exact: m.value.exact === true, confidence: ctx.confidence, sourcedRisk: ctx.sourcedRisk, kind: v.value.kind });
       return json({ ...m.value, errors: m.value.errors.length, cacheHit: m.hit, advice });
     } catch (e) {
       if (e instanceof UpstreamError) { console.error('market upstream', e.errors); return json({ error: 'eBay 暂时查询失败，请稍后再试' }, 502); }
