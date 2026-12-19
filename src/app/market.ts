@@ -79,6 +79,11 @@ type Search = (c: EbayCreds, o: EbaySearchOpts) => Promise<{ total: number; item
 export function sameItem(title: string, line: string | undefined): boolean {
   if (!line) return false;
   const t = squash(title);
+  // A reference number: match it whole, also without a trailing ".00"-style suffix (2225.80.00 → 2225.80).
+  if (/\d/.test(line) && !/\s/.test(line.trim())) {
+    const full = squash(line), short = squash(line.replace(/[.\-]0+$/, ''));
+    return (full.length >= 4 && t.includes(full)) || (short.length >= 4 && t.includes(short));
+  }
   const toks = normalize(line).split(/[^A-Z0-9぀-ヿ一-鿿]+/).filter(x => x.length >= 2);
   return toks.length > 0 && toks.every(x => t.includes(x));
 }

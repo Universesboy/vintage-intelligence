@@ -36,6 +36,7 @@ const WHERE_ZH: Record<string, string> = { dial: '表盘', caseback: '底盖', c
 /** Build the identification findings, each with an evidence grade. Pure function of the result. */
 export function findingsFor(r: IdentifyResult): Finding[] {
   const out: Finding[] = [];
+  if (r.subject && r.subject !== 'watch') return out; // nothing identified yet: no rows to grade
   // Brand
   if (r.brand) {
     const basis = r.brandBasis.length
