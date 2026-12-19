@@ -191,7 +191,7 @@ p { margin: 0 0 1rem; }
 }
 @media (max-width: 720px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
-  .dial-wrap { max-width: 300px; order: -1; }
+  .dial-wrap { max-width: 240px; order: 1; }
   .track-list { grid-template-columns: minmax(0, 1fr); }
   .foot { grid-template-columns: minmax(0, 1fr); }
   .receipt th, .receipt td { padding: .75rem .9rem; }
@@ -202,3 +202,13 @@ p { margin: 0 0 1rem; }
   .dial .hand { animation: none; }
 }
 .hero.solo { display: block; }
+
+/* Call to action into the app (2026-12 audit P1-1) */
+.cta-row { margin: 0 0 1.25rem; }
+.cta { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 1.6rem; border-radius: 12px; background: var(--dial); color: var(--lume); font-weight: 800; font-stretch: 112%; font-size: 1.15rem; text-decoration: none; }
+.cta:hover { background: #1D3150; }
+.cta:focus-visible { outline: 3px solid var(--gilt); outline-offset: 3px; }
+.top { gap: .5rem; }
+.top .mark { margin-right: auto; }
+a.lang { text-decoration: none; }
+@media (max-width: 560px) { .top .lang { padding: .3rem .7rem; font-size: .85rem; white-space: nowrap; } .mark { font-size: 1rem; } }

@@ -102,8 +102,9 @@ describe('/v1/identify', () => {
     expect(j.meta.usd).toBe(0.0004);
   });
   it('rate-limits per IP', () => {
-    for (let i = 0; i < 12; i++) expect(allow('1.2.3.4', 0)).toBe(true);
-    expect(allow('1.2.3.4', 1000)).toBe(false);
-    expect(allow('1.2.3.4', 11 * 60 * 1000)).toBe(true);
+    for (let i = 0; i < 12; i++) expect(allow('1.2.3.4', 12, 0)).toBe(true);
+    expect(allow('1.2.3.4', 12, 1000)).toBe(false);
+    expect(allow('5.6.7.8', 12, 1000)).toBe(true);
+    expect(allow('1.2.3.4', 12, 11 * 60 * 1000)).toBe(true);
   });
 });

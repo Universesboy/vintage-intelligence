@@ -11,7 +11,7 @@ export type Part = 'dial' | 'caseback' | 'lugs' | 'movement' | 'other';
 export const PARTS: Part[] = ['dial', 'caseback', 'lugs', 'movement', 'other'];
 export const PART_ZH: Record<Part, string> = { dial: '表盘', caseback: '底盖', lugs: '表耳之间', movement: '机芯', other: '其他' };
 
-export const VISION_PROMPT = `You look at 1–4 photos of ONE wristwatch (any brand, any age: luxury, vintage, fashion, everyday). Photos are numbered.
+export const VISION_PROMPT = `You look at 1–4 photos of ONE item, usually a wristwatch (any brand, any age: luxury, vintage, fashion, everyday). Photos are numbered.
 Report only what is visible. Do not fill gaps from memory of what a model "should" look like.
 
 The most common mistake to avoid: the BRAND of a watch is whoever's name or logo is on the dial, case back logo, crown or clasp.
@@ -21,7 +21,8 @@ If the dial or case back shows another brand's logo (for example an orb with a S
 If you see a logo you cannot name, describe it in brandEvidence and set brand to null rather than guessing a movement maker.
 
 Return ONLY a JSON object with these keys:
-{"brand": string|null,
+{"subject": "watch"|"clothing"|"shoes"|"bag"|"other_item"|"no_item",
+ "brand": string|null,
  "brandEvidence": [{"photo": number, "where": "dial"|"caseback"|"crown"|"clasp"|"movement"|"other", "kind": "text"|"logo"|"caliber_code"|"other", "text": string, "brand": string|null}],
  "movement": {"maker": string|null, "caliber": string|null, "type": "quartz"|"automatic"|"manual"|"smart"|null},
  "collection": string|null,
@@ -39,7 +40,8 @@ Rules:
 - candidates: at most 3 reference/model numbers, best first, only if something in the photos supports it (say what in "reason"). A movement/case code like "7N43-0A11" may be listed as a candidate but its reason must say it is the movement/case code.
 - engravings: copy exactly the numbers/letters you can read. Use "?" for unreadable characters.
 - features: short factual observations (dial colour and text, hands, lume, bezel, crown, bracelet, case back). No verdict about originality.
-- quality: glare, blur, cropped, too dark, text too small.`;
+- subject: what the photos mainly show. "no_item" = no product visible (blank, scenery, a person's face). If it is not a watch, still fill brand/brandEvidence from labels or logos you can read, and leave the watch-only fields empty.
+- quality: each issue is one of "glare", "blur", "cropped", "too_dark", "text_too_small".`;
 
 export type EvidenceWhere = 'dial' | 'caseback' | 'crown' | 'clasp' | 'movement' | 'other';
 export type EvidenceKind = 'text' | 'logo' | 'caliber_code' | 'other';
@@ -49,7 +51,17 @@ const WHERES: EvidenceWhere[] = ['dial', 'caseback', 'crown', 'clasp', 'movement
 const KINDS: EvidenceKind[] = ['text', 'logo', 'caliber_code', 'other'];
 
 export interface BrandEvidence { photo: number; where: EvidenceWhere; kind: EvidenceKind; text: string; brand: string | null }
+export type Subject = 'watch' | 'clothing' | 'shoes' | 'bag' | 'other_item' | 'no_item';
+const SUBJECTS: Subject[] = ['watch', 'clothing', 'shoes', 'bag', 'other_item', 'no_item'];
+export const SUBJECT_ZH: Record<Subject, string> = { watch: '手表', clothing: '服装', shoes: '鞋', bag: '包', other_item: '其他商品', no_item: '没有商品' };
+/** Photo problems in fixed plain Chinese; the model's own words are never shown. */
+const QUALITY_ZH: [RegExp, string][] = [
+  [/glare|reflect/i, '反光'], [/blur|focus/i, '模糊'], [/crop|cut ?off/i, '没拍全'], [/dark|no image/i, '太暗'], [/small|tiny|resolution/i, '文字太小'],
+];
+export function qualityZh(issue: string): string { return QUALITY_ZH.find(([re]) => re.test(issue))?.[1] ?? '不够清楚'; }
+
 export interface ModelOutput {
+  subject?: Subject;
   brand: string | null;
   brandEvidence?: BrandEvidence[];
   movement?: { maker: string | null; caliber: string | null; type: string | null } | null;
@@ -80,6 +92,7 @@ export function parseModelOutput(raw: unknown): ModelOutput | null {
   const era = o.era && typeof o.era === 'object' ? (o.era as Record<string, unknown>) : null;
   const mv = o.movement && typeof o.movement === 'object' ? (o.movement as Record<string, unknown>) : null;
   return {
+    subject: SUBJECTS.includes(o.subject as Subject) ? (o.subject as Subject) : 'watch',
     brand: opt(o.brand),
     brandEvidence: arr(o.brandEvidence, x => (str(x.text) || opt(x.brand) ? {
       photo: num(x.photo),
@@ -94,7 +107,7 @@ export function parseModelOutput(raw: unknown): ModelOutput | null {
     era: era && num(era.from) > 1900 && num(era.to) >= num(era.from) ? { from: num(era.from), to: num(era.to) } : null,
     engravings: arr(o.engravings, x => (str(x.text) ? { photo: num(x.photo), where: str(x.where), text: str(x.text) } : null)).slice(0, 20),
     features: arr(o.features, x => (str(x.observation) ? { photo: num(x.photo), part: str(x.part), observation: str(x.observation) } : null)).slice(0, 20),
-    quality: arr(o.quality, x => (str(x.issue) ? { photo: num(x.photo), issue: str(x.issue) } : null)).slice(0, 10),
+    quality: arr(o.quality, x => (str(x.issue) ? { photo: num(x.photo), issue: qualityZh(str(x.issue)) } : null)).slice(0, 10),
   };
 }
 
@@ -221,6 +234,8 @@ export interface Candidate { ref: string; refId: string | null; brand: string | 
 export interface Check { kind: 'serial_year' | 'caliber' | 'no_kb' | 'brand'; level: 'risk' | 'ok' | 'info'; text: string; sources: { title: string; url: string }[] }
 export interface Retake { part: Part; why: string; ja: string }
 export interface IdentifyResult {
+  /** What the photos show; only 'watch' gets the full watch analysis. */
+  subject: Subject;
   /** One sentence for the top of the result card. */
   headline: string;
   /** Second line: what to do next / value hint. */
@@ -289,6 +304,8 @@ function kbRefFor(r: ProbeRef) {
 }
 
 export function analyse(out: ModelOutput, parts: Part[] = []): IdentifyResult {
+  const subject = out.subject ?? 'watch';
+  if (subject !== 'watch') return notAWatch(out, subject);
   const res = resolveBrand(out);
   const brand = res.brand;
   const readText = out.engravings.map(e => squash(e.text)).join(' ');
@@ -397,9 +414,22 @@ export function analyse(out: ModelOutput, parts: Part[] = []): IdentifyResult {
     : null;
 
   return {
-    headline, valueNote, brand, collection, category, movement: mv, brandBasis: res.basis, brandConflict: res.conflict,
+    subject, headline, valueNote, brand, collection, category, movement: mv, brandBasis: res.basis, brandConflict: res.conflict,
     candidates, confidence, era: out.era, marketQuery,
     engravings: out.engravings, features: out.features, quality: out.quality, checks, retake,
+  };
+}
+
+/** Photos that are not a watch: say so plainly instead of asking for a dial photo. */
+function notAWatch(out: ModelOutput, subject: Subject): IdentifyResult {
+  const none = subject === 'no_item';
+  return {
+    subject, brand: null, collection: null, category: 'unknown', movement: null, brandBasis: [], brandConflict: false,
+    candidates: [], confidence: 'low', era: null, marketQuery: null,
+    headline: none ? '照片里没有找到商品' : `这看起来是${SUBJECT_ZH[subject]}，不是手表`,
+    valueNote: none ? '请把要看的商品放在画面中间，光线充足，再拍一张。' : '如果拍的就是手表，请正对表盘再拍一张。',
+    engravings: out.engravings, features: out.features, quality: out.quality, checks: [],
+    retake: none ? [RETAKE_DIAL] : [],
   };
 }
 
@@ -415,6 +445,11 @@ function citeRef(kbId: string): { title: string; url: string }[] {
  * the result says it is not sure and asks for a closer photo.
  */
 export function crossCheck(a: IdentifyResult, b: IdentifyResult): IdentifyResult {
+  if (a.subject !== 'watch' && b.subject !== 'watch') return a;
+  if (a.subject !== 'watch' || b.subject !== 'watch') {
+    const w = a.subject === 'watch' ? a : b;
+    return { ...w, confidence: capAt(w.confidence, 'medium') };
+  }
   const ka = a.brand ? brandKey(a.brand) : null, kb = b.brand ? brandKey(b.brand) : null;
   if (ka === kb) return a.brandBasis.length >= b.brandBasis.length ? a : b;
   const closer: Retake = { part: 'dial', why: '两次读取得到的品牌不一致。请靠近表盘、让表盘占满大半个画面、避开反光再拍一张。', ja: '文字盤を近くで撮影させていただけますか？' };

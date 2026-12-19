@@ -13,7 +13,9 @@ import { WRISTWATCH_CATEGORY, type Listing } from './quote';
 export const ROUGH_MARKETS = ['EBAY_US', 'EBAY_CA'] as const;
 export const USED = 3000;
 
-export interface MarketInput { brand: string; query: string }
+export const ASK_CURRENCIES = ['CAD', 'USD', 'JPY', 'EUR', 'GBP', 'CNY', 'HKD', 'AUD'] as const;
+export interface MarketContext { confidence: 'high' | 'medium' | 'low'; sourcedRisk: boolean }
+export interface MarketInput { brand: string; query: string; ask?: { amount: number; currency: string }; context?: MarketContext }
 export interface RoughMarket {
   q: string;
   fetchedAt: string;
@@ -34,7 +36,17 @@ export function validateMarket(b: unknown): { ok: true; value: MarketInput } | {
   const query = typeof o.query === 'string' ? o.query.trim() : '';
   if (!brand || brand.length > 40 || !SAFE.test(brand)) return { ok: false, error: '品牌无效' };
   if (query.length > 80 || (query && !SAFE.test(query))) return { ok: false, error: '型号或系列无效' };
-  return { ok: true, value: { brand, query } };
+  let ask: MarketInput['ask'];
+  if (o.ask != null) {
+    const a = o.ask as Record<string, unknown>;
+    const amount = Number(a?.amount), currency = String(a?.currency ?? '');
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 1e9) return { ok: false, error: '报价无效' };
+    if (!(ASK_CURRENCIES as readonly string[]).includes(currency)) return { ok: false, error: '不支持这个币种' };
+    ask = { amount, currency };
+  }
+  const c = (o.context && typeof o.context === 'object' ? o.context : {}) as Record<string, unknown>;
+  const confidence = c.confidence === 'high' || c.confidence === 'medium' ? c.confidence : 'low';
+  return { ok: true, value: { brand, query, ask, context: { confidence, sourcedRisk: c.sourcedRisk === true } } };
 }
 
 const squash = (s: string) => normalize(s).replace(/[^A-Z0-9぀-ヿ一-鿿]/g, '');
@@ -44,10 +56,16 @@ export function keepTitle(title: string, brand: string): boolean {
   return squash(title).includes(squash(brand)) && !isExcludedTitle(title);
 }
 
+/** Search text: brand once, then the model/collection (the query may already start with the brand). */
+export function marketQueryText(brand: string, query: string): string {
+  const q = query.trim();
+  return squash(q).startsWith(squash(brand)) && q ? q : `${brand} ${q}`.trim();
+}
+
 type Search = (c: EbayCreds, o: EbaySearchOpts) => Promise<{ total: number; items: PriceObservation[] }>;
 
 export async function roughMarket(i: MarketInput, creds: EbayCreds, fx: FxTable, search: Search = ebaySearch): Promise<RoughMarket> {
-  const q = `${i.brand} ${i.query}`.trim();
+  const q = marketQueryText(i.brand, i.query);
   const run = async (conditionIds?: number[]) => {
     const results = await Promise.allSettled(ROUGH_MARKETS.map(m =>
       search(creds, { q, marketplace: m, categoryId: WRISTWATCH_CATEGORY, limit: 100, conditionIds })));
