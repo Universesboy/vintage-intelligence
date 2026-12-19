@@ -13,7 +13,7 @@
   },
   "ai": { "binding": "AI" },
   "vars": {
-    "VISION_PROVIDER": "workers-ai",
+    "VISION_PROVIDER": "auto",
     "EBAY_DELETION_ENDPOINT": "https://vintage-intelligence-site.aicoachos.workers.dev/ebay/account-deletion"
   },
   "keep_vars": true

@@ -17,32 +17,91 @@
 
 <main id="main" class="app-main">
   <section class="snap" aria-labelledby="snap-h">
-    <h1 class="app-h1" id="snap-h">拍一张，看看这块表是什么、值多少</h1>
-    <p class="app-lede">一张照片就够，正对表盘拍最好。想更准，可以再加一张底盖。照片只用于这次识别，不会保存。</p>
+    <h1 class="app-h1" id="snap-h">拍一张，知道这块表是什么、值多少、该不该买</h1>
+    <ol class="how" id="how" aria-label="怎么用">
+      <li><b>拍照</b><span>正对表盘拍一张；想更准，再加一张底盖</span></li>
+      <li><b>AI 识别</b><span>读品牌、型号和机芯，约 10 秒</span></li>
+      <li><b>看报告</b><span>风险、市场价，填上报价就告诉你值不值</span></li>
+    </ol>
     <label class="shoot" id="shoot">
       <input type="file" accept="image/*" multiple id="pick">
       <span class="shoot-icon" aria-hidden="true"></span>
       <span>拍照或选照片</span>
     </label>
+    <p class="privacy" id="privacy">照片只用于这次识别，服务器不保存。结果只存在你这台手机上。</p>
     <div class="thumbs" id="thumbs" hidden></div>
     <button class="go alt" type="button" id="identify" hidden>重新识别</button>
-    <p class="status" id="id-status" role="status" hidden></p>
-    <p class="err" id="id-err" role="alert" hidden></p>
 
-    <div class="idres" id="idres" hidden aria-live="polite">
-      <div class="answer">
-        <p class="tags"><span class="badge" id="id-conf"></span><span class="pre">初判</span></p>
-        <p class="headline" id="id-head"></p>
-        <p class="value" id="id-value"></p>
-        <div class="price" id="id-price" hidden></div>
-        <button class="go" type="button" id="to-quote" hidden>填店铺标价，算到手成本</button>
-      </div>
-      <div class="nudge" id="nudge" hidden></div>
-      <details class="more"><summary>为什么这样判断</summary><ul class="checks" id="checks"></ul></details>
-      <details class="more" id="cands-box"><summary>候选型号</summary><ol class="cands" id="cands"></ol></details>
-      <details class="more"><summary>照片里看到的</summary><ul class="seen" id="seen"></ul></details>
-      <p class="meta" id="id-meta"></p>
+    <div class="progress" id="progress" hidden role="status" aria-live="polite">
+      <ol class="steps-live" id="steps">
+        <li data-step="0">压缩并上传照片</li>
+        <li data-step="1">读取表盘上的字样和标志（两个模型分别读）</li>
+        <li data-step="2">交叉核对品牌，整理证据</li>
+      </ol>
+      <p class="slow" id="slow" hidden>比平时慢，还在分析。可以继续等，或取消后重试。</p>
+      <button class="ghost" type="button" id="cancel">取消</button>
     </div>
+    <p class="err" id="id-err" role="alert" hidden></p>
+  </section>
+
+  <article class="report" id="report" hidden aria-labelledby="id-head">
+    <section class="answer" aria-label="结论">
+      <p class="tags"><span class="badge" id="id-conf"></span><span class="pre" id="id-mode">照片初判</span></p>
+      <h2 class="headline" id="id-head"></h2>
+      <p class="value" id="id-value"></p>
+      <div class="advice" id="advice" hidden>
+        <p class="tier" id="tier"></p>
+        <ul class="reasons" id="tier-why"></ul>
+      </div>
+      <form class="ask-price" id="ask" hidden novalidate>
+        <label for="ask-amt" class="ask-lab">卖家报价多少？填上就告诉你值不值</label>
+        <div class="ask-row">
+          <select id="ask-cur" aria-label="币种">
+            <option value="JPY">日元 ¥</option><option value="CAD">加元 C$</option><option value="USD">美元 $</option>
+            <option value="CNY">人民币 ¥</option><option value="HKD">港币 HK$</option><option value="EUR">欧元 €</option>
+            <option value="GBP">英镑 £</option><option value="AUD">澳元 A$</option>
+          </select>
+          <input id="ask-amt" inputmode="decimal" autocomplete="off" placeholder="例如 25000">
+          <button type="submit" id="ask-go">判断</button>
+        </div>
+      </form>
+      <button class="go" type="button" id="to-quote" hidden>填店铺标价，算带回加拿大的到手成本</button>
+    </section>
+
+    <section class="sec" aria-labelledby="h-id">
+      <h3 id="h-id">识别结果</h3>
+      <p class="legend">每一条都标了依据：<span class="ev verified">有资料</span><span class="ev observed">照片里看到</span><span class="ev inferred">AI 推测</span><span class="ev unknown">无法确认</span></p>
+      <ul class="findings" id="findings"></ul>
+    </section>
+
+    <section class="sec" aria-labelledby="h-risk">
+      <h3 id="h-risk">风险与真伪</h3>
+      <ul class="checks" id="risks"></ul>
+      <p class="caution">照片分析不能确认真伪。表盘是否翻新、表针表冠是否更换、机芯是否原装，都需要实物或开盖检查；贵重的表请找专业店实物鉴定。</p>
+    </section>
+
+    <section class="sec" aria-labelledby="h-price">
+      <h3 id="h-price">市场价格</h3>
+      <div class="price" id="id-price"><p class="meta">还没有价格参考。</p></div>
+    </section>
+
+    <section class="sec" id="todo-box" aria-labelledby="h-todo">
+      <h3 id="h-todo">还需要核实</h3>
+      <div class="nudge" id="nudge" hidden></div>
+      <ul class="todo" id="todo"></ul>
+    </section>
+
+    <details class="more"><summary>照片里看到的细节</summary><ul class="seen" id="seen"></ul></details>
+    <details class="more" id="cands-box"><summary>候选型号</summary><ol class="cands" id="cands"></ol></details>
+    <details class="more"><summary>来源与证据</summary><ul class="sources" id="sources"></ul></details>
+    <p class="meta" id="id-meta"></p>
+    <div class="again"><button class="ghost" type="button" id="new-check">再看一件</button></div>
+  </article>
+
+  <section class="history" id="history" hidden aria-labelledby="h-hist">
+    <h2 class="h2s" id="h-hist">最近看过的</h2>
+    <ul class="hist" id="hist"></ul>
+    <button class="linkish" type="button" id="hist-clear">清空记录</button>
   </section>
 
   <details class="manual" id="manual">
@@ -129,6 +188,8 @@
     <p class="fine" id="fine"></p>
   </section>
 </main>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<script src="/app/glossary.js"></script>
 <script src="/app/app.js"></script>
 </body>
 </html>

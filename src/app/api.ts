@@ -11,6 +11,8 @@ import type { Province, TripLength } from '../cost/landed';
 import { analyse, crossCheck, PARTS, parseModelOutput, type Part } from '../vision/identify';
 import { callAnthropic, callWorkersAi, WAI_MODELS, CROSS_CHECK_MODEL, type AiBinding, type Photo, type VisionCall } from '../vision/providers';
 import { roughMarket, validateMarket, type RoughMarket } from './market';
+import { advise, findingsFor, tierFromVerdict, TIER_ZH } from './advice';
+import { convert } from '../fx/ecb';
 import { buildQuote, marketBand, refId, findRefById, type MarketBand, type QuoteInput } from './quote';
 
 export const TTL_MS = 6 * 3600 * 1000;
@@ -72,12 +74,14 @@ export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Pro
   }
   if (url.pathname === '/v1/identify') {
     if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
-    if (!allow(req.headers.get('CF-Connecting-IP') ?? 'local')) return json({ error: '识别次数太频繁，请 10 分钟后再试' }, 429);
+    if (!allow('id:' + ip(req), LIMITS.identify)) return json({ error: '识别次数太频繁，请 10 分钟后再试' }, 429);
     let body: unknown;
     try { body = await req.json(); } catch { return json({ error: '请求体不是有效 JSON' }, 400); }
     const v = validatePhotos(body);
     if (!v.ok) return json({ error: v.error }, 400);
-    const provider = (env.VISION_PROVIDER ?? 'workers-ai').toLowerCase();
+    // 'auto' (default): Claude when its key is set, else the free Workers AI pair.
+    const setting = (env.VISION_PROVIDER ?? 'auto').toLowerCase();
+    const provider = setting === 'auto' ? (env.ANTHROPIC_API_KEY ? 'anthropic' : 'workers-ai') : setting;
     const asked = url.searchParams.get('model');
     const run = deps.vision ?? ((p: Photo[]) => {
       if (provider === 'anthropic') {
@@ -99,7 +103,8 @@ export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Pro
       call = c1; call2 = c2;
     } catch (e) {
       if (e instanceof ConfigError) return json({ error: e.message }, 503);
-      return json({ error: '识别服务暂时不可用，请稍后再试，或先手动选型号', detail: String(e).slice(0, 200) }, 502);
+      console.error('identify upstream', String(e).slice(0, 300));
+      return json({ error: '识别服务暂时不可用，请稍后再试' }, 502);
     }
     const parts = v.value.map(p => p.part);
     const out = parseModelOutput(call.text);
@@ -111,10 +116,11 @@ export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Pro
       const usd = call.usd !== null && call2.usd !== null ? call.usd + call2.usd : null;
       call = { ...call, model: `${call.model} + ${call2.model}`, usd, tokensIn: (call.tokensIn ?? 0) + (call2.tokensIn ?? 0), tokensOut: (call.tokensOut ?? 0) + (call2.tokensOut ?? 0) };
     }
-    return json({ result, meta: { provider: call.provider, model: call.model, ms: Date.now() - t0, tokensIn: call.tokensIn, tokensOut: call.tokensOut, usd: call.usd } });
+    return json({ result: { ...result, findings: findingsFor(result) }, meta: { provider: call.provider, model: call.model, ms: Date.now() - t0, tokensIn: call.tokensIn, tokensOut: call.tokensOut, usd: call.usd } });
   }
   if (url.pathname === '/v1/market') {
     if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
+    if (!allow('mk:' + ip(req), LIMITS.market)) return json({ error: '查询太频繁，请 10 分钟后再试' }, 429);
     let body: unknown;
     try { body = await req.json(); } catch { return json({ error: '请求体不是有效 JSON' }, 400); }
     const v = validateMarket(body);
@@ -129,14 +135,20 @@ export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Pro
         if (r.n === 0 && r.errors.length) throw new UpstreamError(r.errors);
         return r;
       });
-      return json({ ...m.value, cacheHit: m.hit });
+      const ctx = v.value.context ?? { confidence: 'low' as const, sourcedRisk: false };
+      let askCad: number | null = null;
+      if (v.value.ask) { try { askCad = Math.round(convert(v.value.ask.amount, v.value.ask.currency, 'CAD', fx)); } catch { return json({ error: '不支持这个币种' }, 400); } }
+      const advice = advise({ askCad, band: m.value, exact: false, confidence: ctx.confidence, sourcedRisk: ctx.sourcedRisk });
+      return json({ ...m.value, errors: m.value.errors.length, cacheHit: m.hit, advice });
     } catch (e) {
-      if (e instanceof UpstreamError) return json({ error: 'eBay 暂时查询失败，请稍后再试', detail: e.errors }, 502);
-      return json({ error: '查询失败', detail: String(e).slice(0, 200) }, 500);
+      if (e instanceof UpstreamError) { console.error('market upstream', e.errors); return json({ error: 'eBay 暂时查询失败，请稍后再试' }, 502); }
+      console.error('market', String(e).slice(0, 300));
+      return json({ error: '查询失败，请稍后再试' }, 500);
     }
   }
   if (url.pathname === '/v1/quote') {
     if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
+    if (!allow('qt:' + ip(req), LIMITS.quote)) return json({ error: '查询太频繁，请 10 分钟后再试' }, 429);
     let body: unknown;
     try { body = await req.json(); } catch { return json({ error: '请求体不是有效 JSON' }, 400); }
     const v = validateQuote(body);
@@ -155,13 +167,15 @@ export async function handleApi(req: Request, env: ApiEnv, deps: Deps = {}): Pro
           return band;
         });
       } catch (e) {
-        if (e instanceof UpstreamError) return json({ error: 'eBay 暂时查询失败，请稍后再试', detail: e.errors }, 502);
+        if (e instanceof UpstreamError) { console.error('quote upstream', e.errors); return json({ error: 'eBay 暂时查询失败，请稍后再试' }, 502); }
         throw e;
       }
       const q = buildQuote(b.value, v.value, fx);
-      return json({ ...q, cacheHit: b.hit });
+      const tier = tierFromVerdict(q.verdict);
+      return json({ ...q, band: { ...q.band, errors: q.band.errors.length }, cacheHit: b.hit, advice: { tier, label: TIER_ZH[tier] } });
     } catch (e) {
-      return json({ error: '计算失败', detail: String(e).slice(0, 200) }, 500);
+      console.error('quote', String(e).slice(0, 300));
+      return json({ error: '计算失败，请稍后再试' }, 500);
     }
   }
   return json({ error: 'Not found' }, 404);
@@ -188,13 +202,19 @@ export function validatePhotos(b: unknown): { ok: true; value: Photo[] } | { ok:
   return { ok: true, value: out };
 }
 
-/** Per-isolate limiter: 12 identifications per 10 minutes per IP. Coarse, but it caps runaway loops. */
+/**
+ * Per-isolate sliding-window limiter, per IP and route, 10-minute window. Coarse (each isolate
+ * counts on its own) but it caps runaway loops and protects the eBay daily call quota.
+ */
+export const LIMITS = { identify: 12, market: 40, quote: 40 } as const;
+const ip = (req: Request) => req.headers.get('CF-Connecting-IP') ?? 'local';
 const hits = new Map<string, number[]>();
-export function allow(ip: string, now = Date.now()): boolean {
+export function allow(key: string, limit: number = LIMITS.identify, now = Date.now()): boolean {
   const win = 10 * 60 * 1000;
-  const xs = (hits.get(ip) ?? []).filter(t => now - t < win);
-  if (xs.length >= 12) { hits.set(ip, xs); return false; }
-  xs.push(now); hits.set(ip, xs); return true;
+  if (hits.size > 5000) hits.clear();
+  const xs = (hits.get(key) ?? []).filter(t => now - t < win);
+  if (xs.length >= limit) { hits.set(key, xs); return false; }
+  xs.push(now); hits.set(key, xs); return true;
 }
 export function resetLimiter() { hits.clear(); }
 
