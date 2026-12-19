@@ -10,12 +10,16 @@ import { isExcludedTitle, normalize, priceStats } from '../match/classify';
 import { convert, type FxTable } from '../fx/ecb';
 import { WRISTWATCH_CATEGORY, type Listing } from './quote';
 
-export const ROUGH_MARKETS = ['EBAY_US', 'EBAY_CA'] as const;
+/** Five eBay sites for a global comparison. eBay has no Japan site; that is said in the UI. */
+export const ROUGH_MARKETS = ['EBAY_US', 'EBAY_CA', 'EBAY_GB', 'EBAY_DE', 'EBAY_AU'] as const;
 export const USED = 3000;
+/** eBay "Clothing, Shoes & Accessories" (pages.ebay.com category list, checked 2026-12-19). One category per Browse request. */
+export const CSA_CATEGORY = '11450';
 
 export const ASK_CURRENCIES = ['CAD', 'USD', 'JPY', 'EUR', 'GBP', 'CNY', 'HKD', 'AUD'] as const;
 export interface MarketContext { confidence: 'high' | 'medium' | 'low'; sourcedRisk: boolean }
-export interface MarketInput { brand: string; query: string; ask?: { amount: number; currency: string }; context?: MarketContext }
+export interface MarketInput { brand: string; query: string; kind?: 'watch' | 'item'; line?: string; ask?: { amount: number; currency: string }; context?: MarketContext }
+export interface MarketSite { marketplace: string; n: number; median?: number }
 export interface RoughMarket {
   q: string;
   fetchedAt: string;
@@ -25,7 +29,12 @@ export interface RoughMarket {
   p25?: number; median?: number; p75?: number;
   /** false when too few pre-owned listings and new ones were included. */
   usedOnly: boolean;
-  listings: Listing[];
+  /** true when the band is built only from titles that name the model/line ("same item"). */
+  exact: boolean;
+  exactN: number;
+  similarN: number;
+  bySite: MarketSite[];
+  listings: (Listing & { same: boolean })[];
   errors: string[];
 }
 
@@ -44,9 +53,11 @@ export function validateMarket(b: unknown): { ok: true; value: MarketInput } | {
     if (!(ASK_CURRENCIES as readonly string[]).includes(currency)) return { ok: false, error: '不支持这个币种' };
     ask = { amount, currency };
   }
+  const kind = o.kind === 'item' ? 'item' : 'watch';
+  const line = typeof o.line === 'string' && o.line.trim() && o.line.length <= 60 && SAFE.test(o.line.trim()) ? o.line.trim() : undefined;
   const c = (o.context && typeof o.context === 'object' ? o.context : {}) as Record<string, unknown>;
   const confidence = c.confidence === 'high' || c.confidence === 'medium' ? c.confidence : 'low';
-  return { ok: true, value: { brand, query, ask, context: { confidence, sourcedRisk: c.sourcedRisk === true } } };
+  return { ok: true, value: { brand, query, kind, line, ask, context: { confidence, sourcedRisk: c.sourcedRisk === true } } };
 }
 
 const squash = (s: string) => normalize(s).replace(/[^A-Z0-9぀-ヿ一-鿿]/g, '');
@@ -64,13 +75,22 @@ export function marketQueryText(brand: string, query: string): string {
 
 type Search = (c: EbayCreds, o: EbaySearchOpts) => Promise<{ total: number; items: PriceObservation[] }>;
 
+/** A title is the "same item" when it names every significant token of the model/line. */
+export function sameItem(title: string, line: string | undefined): boolean {
+  if (!line) return false;
+  const t = squash(title);
+  const toks = normalize(line).split(/[^A-Z0-9぀-ヿ一-鿿]+/).filter(x => x.length >= 2);
+  return toks.length > 0 && toks.every(x => t.includes(x));
+}
+
 export async function roughMarket(i: MarketInput, creds: EbayCreds, fx: FxTable, search: Search = ebaySearch): Promise<RoughMarket> {
   const q = marketQueryText(i.brand, i.query);
+  const categoryId = i.kind === 'item' ? CSA_CATEGORY : WRISTWATCH_CATEGORY;
   const run = async (conditionIds?: number[]) => {
     const results = await Promise.allSettled(ROUGH_MARKETS.map(m =>
-      search(creds, { q, marketplace: m, categoryId: WRISTWATCH_CATEGORY, limit: 100, conditionIds })));
+      search(creds, { q, marketplace: m, categoryId, limit: 100, conditionIds })));
     const seen = new Set<string>();
-    const kept: Listing[] = [];
+    const kept: (Listing & { same: boolean })[] = [];
     const errors: string[] = [];
     results.forEach((r, k) => {
       if (r.status === 'rejected') { errors.push(`${ROUGH_MARKETS[k]}: ${String(r.reason).slice(0, 120)}`); return; }
@@ -79,7 +99,7 @@ export async function roughMarket(i: MarketInput, creds: EbayCreds, fx: FxTable,
         seen.add(o.itemId);
         let cad: number;
         try { cad = convert(o.amount, o.currency, 'CAD', fx); } catch { continue; }
-        kept.push({ title: o.title, url: o.url, marketplace: o.marketplace, amount: o.amount, currency: o.currency, cad, condition: o.condition });
+        kept.push({ title: o.title, url: o.url, marketplace: o.marketplace, amount: o.amount, currency: o.currency, cad, condition: o.condition, same: sameItem(o.title, i.line) });
       }
     });
     return { kept, errors };
@@ -87,10 +107,20 @@ export async function roughMarket(i: MarketInput, creds: EbayCreds, fx: FxTable,
   let usedOnly = true;
   let { kept, errors } = await run([USED]);
   if (kept.length < 5) { usedOnly = false; ({ kept, errors } = await run()); }
-  const st = priceStats(kept.map(l => l.cad));
-  const sorted = [...kept].sort((a, b) => a.cad - b.cad);
-  // Show listings around the middle of the band, not the cheapest outliers.
+  return summarise(q, kept, errors, usedOnly, fx);
+}
+
+/** Band from same-item titles when there are enough (≥4), else from all similar listings. */
+export function summarise(q: string, kept: (Listing & { same: boolean })[], errors: string[], usedOnly: boolean, fx: FxTable): RoughMarket {
+  const sameL = kept.filter(l => l.same);
+  const exact = sameL.length >= 4;
+  const pool = exact ? sameL : kept;
+  const st = priceStats(pool.map(l => l.cad));
+  const bySite: MarketSite[] = ROUGH_MARKETS.map(m => {
+    const s = priceStats(pool.filter(l => l.marketplace === m).map(l => l.cad));
+    return { marketplace: m, n: s.n, median: s.median };
+  }).filter(s => s.n > 0);
   const mid = st.median ?? 0;
-  const shown = sorted.filter(l => l.cad >= mid * 0.3).sort((a, b) => Math.abs(a.cad - mid) - Math.abs(b.cad - mid)).slice(0, 5).sort((a, b) => a.cad - b.cad);
-  return { q, fetchedAt: new Date().toISOString(), fxDate: fx.date, n: st.n, dropped: st.dropped, p25: st.p25, median: st.median, p75: st.p75, usedOnly, listings: shown, errors };
+  const shown = [...pool].filter(l => l.cad >= mid * 0.3).sort((a, b) => Math.abs(a.cad - mid) - Math.abs(b.cad - mid)).slice(0, 6).sort((a, b) => a.cad - b.cad);
+  return { q, fetchedAt: new Date().toISOString(), fxDate: fx.date, n: st.n, dropped: st.dropped, p25: st.p25, median: st.median, p75: st.p75, usedOnly, exact, exactN: sameL.length, similarN: kept.length - sameL.length, bySite, listings: shown, errors };
 }

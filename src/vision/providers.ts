@@ -31,8 +31,8 @@ export interface AiBinding { run(model: string, input: unknown): Promise<unknown
 /** Second reader for the brand cross-check: a different model family from the default. */
 export const CROSS_CHECK_MODEL = '@cf/mistralai/mistral-small-3.1-24b-instruct';
 
-export async function callWorkersAi(ai: AiBinding, photos: Photo[], model = WORKERS_AI_MODEL): Promise<VisionCall> {
-  const content: unknown[] = [{ type: 'text', text: VISION_PROMPT }];
+export async function callWorkersAi(ai: AiBinding, photos: Photo[], model = WORKERS_AI_MODEL, prompt = VISION_PROMPT): Promise<VisionCall> {
+  const content: unknown[] = [{ type: 'text', text: prompt }];
   photos.forEach((p, i) => {
     content.push({ type: 'text', text: label(p, i) });
     content.push({ type: 'image_url', image_url: { url: `data:${p.mime};base64,${p.base64}` } });
@@ -51,14 +51,14 @@ export async function callWorkersAi(ai: AiBinding, photos: Photo[], model = WORK
     usd: ti !== null && to !== null ? (ti * price.in + to * price.out) / 1e6 : null };
 }
 
-export async function callAnthropic(apiKey: string, photos: Photo[]): Promise<VisionCall> {
+export async function callAnthropic(apiKey: string, photos: Photo[], prompt = VISION_PROMPT): Promise<VisionCall> {
   const client = new Anthropic({ apiKey });
   const content: Anthropic.Beta.BetaContentBlockParam[] = [];
   photos.forEach((p, i) => {
     content.push({ type: 'text', text: label(p, i) });
     content.push({ type: 'image', source: { type: 'base64', media_type: p.mime, data: p.base64 } });
   });
-  content.push({ type: 'text', text: VISION_PROMPT });
+  content.push({ type: 'text', text: prompt });
   const msg = await client.beta.messages.create({
     model: ANTHROPIC_MODEL,
     max_tokens: 16000,

@@ -129,7 +129,7 @@ describe('/v1/market rough price', () => {
     const calls: (number[] | undefined)[] = [];
     const items = [obs('1', 'Vivienne Westwood watch', 100), obs('2', 'Vivienne Westwood Orb watch', 120), obs('3', 'Vivienne Westwood watch', 140), obs('4', 'Random watch', 10), obs('5', 'Vivienne Westwood strap only', 5)];
     const r = await roughMarket({ brand: 'Vivienne Westwood', query: '' }, { clientId: '', clientSecret: '' }, fx, async (_c, o) => { calls.push(o.conditionIds); return { total: items.length, items }; });
-    expect(calls).toEqual([[3000], [3000], undefined, undefined]);
+    expect(calls).toEqual([[3000], [3000], [3000], [3000], [3000], undefined, undefined, undefined, undefined, undefined]);
     expect(r.usedOnly).toBe(false);
     expect(r.n).toBe(3);
     expect(r.listings.length).toBe(3);
@@ -138,7 +138,7 @@ describe('/v1/market rough price', () => {
     clearMemCache();
     const post = (b: unknown) => new Request('https://x/v1/market', { method: 'POST', body: JSON.stringify(b) });
     expect((await handleApi(post({ brand: 'Casio' }), {})).status).toBe(503);
-    const r = await handleApi(post({ brand: 'Casio', query: 'F-91W' }), {}, { fx: async () => fx, market: async () => ({ q: 'Casio F-91W', fetchedAt: '', fxDate: '', n: 7, dropped: 0, p25: 20, median: 25, p75: 30, usedOnly: true, listings: [], errors: [] }) });
+    const r = await handleApi(post({ brand: 'Casio', query: 'F-91W' }), {}, { fx: async () => fx, market: async () => ({ q: 'Casio F-91W', fetchedAt: '', fxDate: '', n: 7, dropped: 0, p25: 20, median: 25, p75: 30, usedOnly: true, exact: false, exactN: 0, similarN: 7, bySite: [], listings: [], errors: [] }) });
     expect(r.status).toBe(200);
     expect(((await r.json()) as { median: number }).median).toBe(25);
   });

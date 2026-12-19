@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>拍照识表 · Vintage Intelligence</title>
+<title>拍照看懂二手好物 · Vintage Intelligence</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#14233A">
 <link rel="stylesheet" href="/styles.css">
@@ -17,11 +17,11 @@
 
 <main id="main" class="app-main">
   <section class="snap" aria-labelledby="snap-h">
-    <h1 class="app-h1" id="snap-h">拍一张，知道这块表是什么、值多少、该不该买</h1>
+    <h1 class="app-h1" id="snap-h">拍一张，知道它是什么、值多少、该不该买</h1>
     <ol class="how" id="how" aria-label="怎么用">
-      <li><b>拍照</b><span>正对表盘拍一张；想更准，再加一张底盖</span></li>
-      <li><b>AI 识别</b><span>读品牌、型号和机芯，约 10 秒</span></li>
-      <li><b>看报告</b><span>风险、市场价，填上报价就告诉你值不值</span></li>
+      <li><b>拍照</b><span>手表、衣服、鞋、包都可以。手表拍表盘，衣服拍领标</span></li>
+      <li><b>AI 识别</b><span>读品牌、型号、标签和年代线索，约 15 秒</span></li>
+      <li><b>看报告</b><span>风险、各国市场价，填上报价就告诉你值不值</span></li>
     </ol>
     <label class="shoot" id="shoot">
       <input type="file" accept="image/*" multiple id="pick">
@@ -35,8 +35,8 @@
     <div class="progress" id="progress" hidden role="status" aria-live="polite">
       <ol class="steps-live" id="steps">
         <li data-step="0">压缩并上传照片</li>
-        <li data-step="1">读取表盘上的字样和标志（两个模型分别读）</li>
-        <li data-step="2">交叉核对品牌，整理证据</li>
+        <li data-step="1">读取商品上的字样、标志和标签</li>
+        <li data-step="2">核对品牌，整理证据和年代线索</li>
       </ol>
       <p class="slow" id="slow" hidden>比平时慢，还在分析。可以继续等，或取消后重试。</p>
       <button class="ghost" type="button" id="cancel">取消</button>
@@ -77,7 +77,7 @@
     <section class="sec" aria-labelledby="h-risk">
       <h3 id="h-risk">风险与真伪</h3>
       <ul class="checks" id="risks"></ul>
-      <p class="caution">照片分析不能确认真伪。表盘是否翻新、表针表冠是否更换、机芯是否原装，都需要实物或开盖检查；贵重的表请找专业店实物鉴定。</p>
+      <p class="caution" id="caution"></p>
     </section>
 
     <section class="sec" aria-labelledby="h-price">

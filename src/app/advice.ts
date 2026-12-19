@@ -92,6 +92,7 @@ export interface AdviceInput {
   confidence: 'high' | 'medium' | 'low';
   /** A sourced check found a mismatch (serial year, caliber). */
   sourcedRisk: boolean;
+  kind?: 'watch' | 'item';
 }
 
 /** Above this median (CAD), a photo-only identification is not enough to buy without inspection. */
@@ -115,10 +116,10 @@ export function advise(i: AdviceInput): Advice {
   const pricey = b.median >= INSPECT_ABOVE_CAD;
   if (position === 'above_p75') return { tier: 'overpriced', label: TIER_ZH.overpriced, reasons: [...reasons, '高于大多数挂牌，可以议价或多看几家。'], position, askCad: ask };
   if (pricey && i.confidence !== 'high') {
-    return { tier: 'verify_first', label: TIER_ZH.verify_first, reasons: [...reasons, '价格不低，而照片识别还没到“把握高”，买之前请实物核对型号和原装性。'], position, askCad: ask };
+    return { tier: 'verify_first', label: TIER_ZH.verify_first, reasons: [...reasons, i.kind === 'item' ? '价格不低，而照片识别还没到“把握高”，买之前请核对吊牌、做工和五金细节，必要时找专业鉴定。' : '价格不低，而照片识别还没到“把握高”，买之前请实物核对型号和原装性。'], position, askCad: ask };
   }
   if (position === 'below_p25') {
-    return { tier: 'worth_considering', label: TIER_ZH.worth_considering, reasons: [...reasons, '低于大多数挂牌。明显便宜也可能有原因：请检查品相、走时和是否换过零件。'], position, askCad: ask };
+    return { tier: 'worth_considering', label: TIER_ZH.worth_considering, reasons: [...reasons, i.kind === 'item' ? '低于大多数挂牌。明显便宜也可能有原因：请检查污渍、破损、尺码和标签是否完整。' : '低于大多数挂牌。明显便宜也可能有原因：请检查品相、走时和是否换过零件。'], position, askCad: ask };
   }
   return { tier: 'fair', label: TIER_ZH.fair, reasons: [...reasons, '落在大多数挂牌的价格范围内。'], position, askCad: ask };
 }
