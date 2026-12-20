@@ -103,7 +103,7 @@ const MIN_N = 4;
 export function advise(i: AdviceInput): Advice {
   const ask = i.askCad;
   if (i.sourcedRisk) return { tier: 'high_risk', label: TIER_ZH.high_risk, reasons: ['照片里的编号和资料对不上（序列号年份或机芯不符），可能换过零件或拼装。'], position: 'unknown', askCad: ask };
-  if (i.confidence === 'low') return { tier: 'verify_first', label: TIER_ZH.verify_first, reasons: ['还没认准是什么表，价格对比没有意义。先按提示补拍，或请店员告诉你品牌和型号。'], position: 'unknown', askCad: ask };
+  if (i.confidence === 'low') return { tier: 'verify_first', label: TIER_ZH.verify_first, reasons: [i.kind === 'item' ? '还没认准是什么品牌和款式，价格对比没有意义。先补拍领标或洗标，或请卖家告诉你品牌和款式。' : '还没认准是什么表，价格对比没有意义。先按提示补拍，或请店员告诉你品牌和型号。'], position: 'unknown', askCad: ask };
   const b = i.band;
   if (!b || b.n < MIN_N || b.p25 === undefined || b.p75 === undefined || b.median === undefined) {
     return { tier: 'verify_first', label: TIER_ZH.verify_first, reasons: [`市场上能对比的挂牌太少（${b?.n ?? 0} 条），判断不了价格高低。`], position: 'unknown', askCad: ask };

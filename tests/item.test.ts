@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { parseItemOutput, analyseItem, CARE_RULE_SOURCE } from '../src/vision/item';
+import { parseItemOutput, analyseItem, CARE_RULE_SOURCE, ITEM_PROMPT } from '../src/vision/item';
 import { roughMarket, sameItem, summarise, CSA_CATEGORY, validateMarket } from '../src/app/market';
 import { handleApi, resetLimiter, clearMemCache } from '../src/app/api';
 import { advise } from '../src/app/advice';
@@ -92,6 +92,15 @@ describe('item prices: same vs similar', () => {
     const a = advise({ askCad: 50, band: { n: 10, p25: 100, median: 150, p75: 200 }, exact: false, confidence: 'medium', sourcedRisk: false, kind: 'item' });
     expect(a.reasons.join()).toMatch(/污渍/);
     expect(a.reasons.join()).not.toMatch(/走时/);
+  });
+  it('low-confidence item advice does not mention watches', () => {
+    const a = advise({ askCad: 80, band: { n: 10, p25: 100, median: 150, p75: 200 }, exact: true, confidence: 'low', sourcedRisk: false, kind: 'item' });
+    expect(a.tier).toBe('verify_first');
+    expect(a.reasons.join()).not.toMatch(/表/);
+  });
+  it('item prompt asks for Chinese observations and forbids registry claims', () => {
+    expect(ITEM_PROMPT).toMatch(/simplified Chinese/);
+    expect(ITEM_PROMPT).toMatch(/consistent with/);
   });
 });
 
