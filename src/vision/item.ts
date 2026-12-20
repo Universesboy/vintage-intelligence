@@ -33,6 +33,10 @@ Return ONLY a JSON object:
  "quality": [{"photo": number, "issue": "glare"|"blur"|"cropped"|"too_dark"|"text_too_small"}]}
 Rules:
 - rn: copy exactly as printed after "RN" (digits only). null if not visible.
+- Language: the reader is a beginner who reads Chinese. Write condition.observation, eraReasons and authenticityNotes in simplified Chinese.
+  brandEvidence.text and materials with fromLabel=true are copied exactly as printed on the label (any language), with no description added.
+  materials seen but not on a label: simplified Chinese.
+- authenticityNotes: what you see only. Do not say a number or address "matches" or "is consistent with" any registry or record; you cannot check one.
 - If no brand name or logo is readable, set brand to null and say what you see in brandEvidence.`;
 
 export interface ItemOutput {
