@@ -8,6 +8,8 @@
   var CALL_ZH = { BUY: '可以买', NEGOTIATE: '先议价', WAIT: '再等等', AVOID: '别买' };
   var SITE = { EBAY_US: '美国站', EBAY_GB: '英国站', EBAY_DE: '德国站', EBAY_AU: '澳洲站', EBAY_CA: '加拿大站' };
 
+  var quoteMeter = VIMeter.create($('scale'));
+
   var priceInput = $('price');
   var parsePrice = function () { return Number(String(priceInput.value).replace(/[^\d]/g, '')); };
   priceInput.addEventListener('input', function () {
@@ -72,18 +74,9 @@
     [['P25', b.p25], ['中位数', b.median], ['P75', b.p75]].forEach(function (p) {
       var d = el('div'); d.appendChild(el('dt', null, p[0])); d.appendChild(el('dd', null, 'CAD ' + cad(p[1]))); qd.appendChild(d);
     });
-    if (has) {
-      var lo = Math.min(b.p25, landed) * 0.85, hi = Math.max(b.p75, landed) * 1.1;
-      var pct = function (x) { return ((x - lo) / (hi - lo) * 100); };
-      $('iqr').style.left = pct(b.p25) + '%'; $('iqr').style.width = (pct(b.p75) - pct(b.p25)) + '%';
-      $('tick-med').style.left = pct(b.median) + '%';
-      var you = $('you'), yp = pct(landed);
-      you.style.left = yp + '%';
-      you.className = 'you' + (yp < 15 ? ' edge-l' : yp > 85 ? ' edge-r' : '');
-      $('you-label').textContent = '你 CAD ' + cad(landed);
-    }
+    if (has) quoteMeter.set({ p25: b.p25, median: b.median, p75: b.p75, ask: landed });
     var t = new Date(b.fetchedAt);
-    $('band-meta').textContent = '金色段是同款挂牌价的中间一半（P25–P75），竖线是中位数。共 ' + b.exactCount + ' 条完全同款挂牌'
+    $('band-meta').textContent = '指针是你的到手成本，“常见”一段是同款挂牌价的中间一半（P25–P75），小三角是中位数。共 ' + b.exactCount + ' 条完全同款挂牌'
       + (b.dropped ? '（另有 ' + b.dropped + ' 条低于中位数三成的疑似零件或误标已剔除）' : '')
       + '；相近型号 ' + b.nearCount + ' 条未计入。eBay 数据抓取于 ' + t.toLocaleString('zh-CN', { hour12: false }) + '，最多缓存 6 小时。'
       + (b.errors ? ' 有 ' + b.errors + ' 个站点这次没查到。' : '');
@@ -178,6 +171,24 @@
   function showErr(m) { var e = $('id-err'); e.textContent = m || ''; e.hidden = !m; }
   function showRerun() { var b = $('identify'); b.hidden = !photos.length || busy || sig() === ran; b.textContent = '用 ' + photos.length + ' 张照片重新识别'; }
 
+  // ---------- screen state: idle → scan → report (drives layout in app.css) ----------
+  function setState() {
+    var report = !$('report').hidden, st = busy ? 'scan' : report ? 'report' : 'idle';
+    document.body.setAttribute('data-state', st);
+    $('start').hidden = photos.length > 0 || st === 'report';
+    $('snap-h').hidden = st === 'report';
+    var shot = photos.length > 0 && st !== 'report';
+    $('shot').hidden = !shot;
+    if (shot) $('shot-img').src = photos[photos.length - 1];
+  }
+  var KIND_TIP = { watch: '拍正表盘，再加一张底盖更准', clothes: '拍清领标，再加一张洗标更准', shoes: '拍清鞋舌标签，再加一张侧面更准', bag: '拍清标志和五金，再加一张内标更准' };
+  $('kinds').addEventListener('change', function (e) { drawKind(e.target.value); });
+  function drawKind(k) {
+    $('kind-tip').textContent = KIND_TIP[k];
+    Array.prototype.forEach.call($('ghost').children, function (g) { g.style.display = g.getAttribute('data-kind') === k ? '' : 'none'; });
+  }
+  drawKind((document.querySelector('input[name="kind"]:checked') || {}).value || 'watch');
+
   function drawThumbs() {
     var t = $('thumbs'); t.textContent = '';
     photos.forEach(function (url, i) {
@@ -193,8 +204,7 @@
       t.appendChild(add);
     }
     t.hidden = !photos.length;
-    $('shoot').hidden = photos.length > 0;
-    $('how').hidden = photos.length > 0 || !$('report').hidden;
+    setState();
   }
 
   function take(files) {
@@ -229,7 +239,7 @@
     var paint = function () {
       var s = (Date.now() - t0) / 1000, at = s < 1.5 ? 0 : 1;
       for (var i = 0; i < lis.length; i++) lis[i].className = i < at ? 'done' : i === at ? 'now' : '';
-      lis[1].setAttribute('data-sec', at === 1 ? Math.round(s) + ' 秒' : '');
+      $('secs').textContent = Math.round(s);
       $('slow').hidden = Date.now() - t0 < SLOW_MS;
     };
     paint(); stepTimer = setInterval(paint, 500);
@@ -240,7 +250,8 @@
     if (navigator.onLine === false) { showErr('现在没有网络。照片已经保留，联网后点“重新识别”。'); showRerun(); return; }
     var sent = sig(); busy = true; showErr(''); $('identify').hidden = true;
     ctrl = window.AbortController ? new AbortController() : null;
-    progress(true);
+    progress(true); setState();
+    $('shot').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     fetch('/v1/identify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl ? ctrl.signal : undefined,
       body: JSON.stringify({ photos: photos.map(function (u) { return { dataUrl: u }; }) }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, j: j }; }); })
@@ -249,13 +260,13 @@
         ran = sent;
         current = { id: Date.now().toString(36), at: new Date().toISOString(), result: x.j.result, meta: x.j.meta, thumb: thumbOf(photos[0]) };
         save(current);
-        render(current);
+        busy = false; progress(false); render(current);
       })
       .catch(function (e) {
         if (e && e.name === 'AbortError') showErr('已取消。照片还在，可以点“重新识别”。');
         else showErr('网络连接失败。照片已经保留，检查网络后点“重新识别”。');
       })
-      .then(function () { busy = false; ctrl = null; progress(false); showRerun(); });
+      .then(function () { busy = false; ctrl = null; progress(false); showRerun(); setState(); });
   }
 
   function thumbOf(url) { return url ? smalls[url.length + url.slice(-16)] || null : null; }
@@ -288,9 +299,13 @@
   }
   $('hist-clear').addEventListener('click', function () { localStorage.removeItem(HIST_KEY); drawHist(); });
   $('new-check').addEventListener('click', function () {
-    photos = []; ran = ''; current = null; $('report').hidden = true; drawThumbs(); showRerun(); showErr('');
+    photos = []; ran = ''; current = null; $('report').hidden = true; $('tip').hidden = true; drawThumbs(); showRerun(); showErr('');
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
     $('pick').focus({ preventScroll: true });
+  });
+  $('dock-ask').addEventListener('click', function () {
+    var f = $('ask').hidden ? $('to-quote') : $('ask-amt');
+    f.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); f.focus({ preventScroll: true });
   });
 
   // ---------- report ----------
@@ -301,11 +316,30 @@
   }
   function evBadge(ev) { var s = el('span', 'ev ' + ev); s.appendChild(term(EV[ev], EV[ev])); return s; }
 
+  // ---------- price meter ----------
+  // The needle follows the server's advice: when it could not compare prices, the needle stays parked and the note says why.
+  var meter = VIMeter.create($('meter'));
+  function drawMeter() {
+    var r = current.result, m = current.market, a = current.advice, note = $('gauge-note');
+    $('gauge').hidden = !r.marketQuery;
+    if (!r.marketQuery) return;
+    note.className = 'gauge-note' + (m ? '' : ' loading');
+    if (!m) { meter.set({}); note.textContent = '正在查五个国家的挂牌价…'; return; }
+    if (m.n < 4 || m.p25 == null || m.p75 == null) { meter.set({}); note.textContent = '能对比的挂牌只有 ' + (m.n || 0) + ' 条，指针先不动。'; return; }
+    var compared = a && a.position !== 'unknown' && a.askCad != null;
+    meter.set({ p25: m.p25, median: m.median, p75: m.p75, ask: compared ? a.askCad : null });
+    var base = '加元，' + (m.exact ? '同款' : '相近款') + (m.usedOnly ? '二手' : '') + '挂牌 ' + m.n + ' 条。是卖家要价，不是成交价。';
+    note.textContent = compared ? '你的报价约 CAD ' + cad(a.askCad) + '。' + base
+      : a ? (a.tier === 'high_risk' ? '编号和资料对不上，先别比价格，指针不动。' : '还没认准是哪一款，指针先不动。')
+      : r.confidence === 'low' ? '还没认准是哪一款，价格只供参考。' + base : base;
+  }
+
   function render(item) {
     var r = item.result, meta = item.meta;
     var badge = $('id-conf'); badge.className = 'badge ' + r.confidence; badge.textContent = CONF[r.confidence];
-    $('id-mode').textContent = meta && meta.provider === 'anthropic' ? 'Claude 照片初判' : '免费模型初判 · 准确度有限';
+    $('id-mode').textContent = meta && meta.provider === 'anthropic' ? '只看照片得出的初判' : '免费模型初判，准确度有限';
     $('id-head').textContent = r.headline;
+    var th = $('id-thumb'); th.hidden = !item.thumb; if (item.thumb) th.src = item.thumb;
     $('id-value').textContent = r.valueNote;
     var watch = r.subject === 'watch' || !r.subject;
 
@@ -349,6 +383,9 @@
     else if (sup) pr.appendChild(el('p', 'meta', '这款在支持估价的型号里：点上面的按钮，填店铺标价，用同款在 eBay 五个站点的挂牌价算到手成本和值不值。'));
     else pr.appendChild(el('p', 'meta', r.brand ? '还没有可靠的价格参考。' : '先认出品牌，才能查价格。'));
     if (item.advice) drawAdvice(item.advice);
+    drawMeter();
+    $('dock-ask').hidden = !r.marketQuery && !sup;
+    $('dock-ask').textContent = r.marketQuery ? '填报价' : '算到手成本';
     if (item.ask) { $('ask-amt').value = item.ask.amount; $('ask-cur').value = item.ask.currency; } else $('ask-amt').value = '';
 
     // To verify: retakes + unknown findings
@@ -385,7 +422,7 @@
     drawSources(item);
     $('id-meta').textContent = (meta ? '识别用时 ' + (meta.ms / 1000).toFixed(1) + ' 秒。' : '') + '保存在这台设备上：' + new Date(item.at).toLocaleString('zh-CN', { hour12: false }) + '。本报告仅供参考，不构成鉴定结论。';
     var rep = $('report'); rep.hidden = false; rep.classList.remove('in'); void rep.offsetWidth; rep.classList.add('in');
-    $('how').hidden = true;
+    setState();
     rep.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }
 
@@ -423,7 +460,7 @@
   $('ask-cur').value = guessCurrency();
 
   function loadMarket(ask) {
-    var r = current.result, pr = $('id-price');
+    var item = current, r = item.result, pr = $('id-price');
     if (!ask) { pr.textContent = ''; pr.appendChild(el('p', 'meta loading', '正在查 eBay 美国、加拿大、英国、德国、澳洲五个站点的挂牌价…')); }
     var risk = r.checks.some(function (c) { return c.level === 'risk' && (c.kind === 'serial_year' || c.kind === 'caliber'); });
     var body = { brand: r.marketQuery.brand, query: r.marketQuery.query, kind: r.marketQuery.kind || 'watch', line: r.marketQuery.line, context: { confidence: r.confidence, sourcedRisk: risk } };
@@ -432,13 +469,20 @@
     return fetch('/v1/market', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, j: j }; }); })
       .then(function (x) {
-        if (!x.ok) { pr.textContent = ''; pr.appendChild(el('p', 'meta', '价格参考暂时查不到：' + ((x.j && x.j.error) || '请稍后再试'))); return; }
-        var m = x.j; current.market = m; drawMarket(m);
-        if (ask) { current.ask = ask; current.advice = m.advice; drawAdvice(m.advice); }
-        save(current);
+        if (x.ok) { item.market = x.j; if (ask) { item.ask = ask; item.advice = x.j.advice; } save(item); }
+        if (item !== current) return; // the user has moved on to another item
+        if (!x.ok) { marketFailed(); pr.textContent = ''; pr.appendChild(el('p', 'meta', '价格参考暂时查不到：' + ((x.j && x.j.error) || '请稍后再试'))); return; }
+        var m = x.j; drawMarket(m);
+        if (ask) drawAdvice(m.advice);
+        drawMeter();
       })
-      .catch(function () { pr.textContent = ''; pr.appendChild(el('p', 'meta', '价格参考加载失败，请检查网络后再试。')); })
+      .catch(function () { if (item !== current) return; marketFailed(); pr.textContent = ''; pr.appendChild(el('p', 'meta', '价格参考加载失败，请检查网络后再试。')); })
       .then(function () { btn.disabled = false; btn.removeAttribute('aria-busy'); });
+  }
+
+  function marketFailed() {
+    if (current.market) return;
+    $('gauge-note').className = 'gauge-note'; $('gauge-note').textContent = '这次没查到挂牌价。填好报价再点“判断”会重新查。';
   }
 
   var SITE_ZH = { EBAY_US: '美国', EBAY_CA: '加拿大', EBAY_GB: '英国', EBAY_DE: '德国', EBAY_AU: '澳洲' };
@@ -485,7 +529,7 @@
     if (!a) return;
     var box = $('advice'); box.hidden = false;
     box.className = 'advice ' + (TIER_CLASS[a.tier] || 'warn');
-    $('tier').textContent = a.label + (a.askCad != null ? ' · 报价约 CAD ' + cad(a.askCad) : '');
+    $('tier').textContent = a.label;
     var ul = $('tier-why'); ul.textContent = '';
     a.reasons.forEach(function (t) { ul.appendChild(el('li', null, t)); });
   }
@@ -500,5 +544,5 @@
     loadMarket({ amount: amt, currency: cur });
   });
 
-  drawHist();
+  drawHist(); setState();
 })();

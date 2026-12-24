@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vintage Intelligence: check a vintage watch before you buy</title>
-<meta name="description" content="Photograph a vintage watch and get its reference and era, originality risks, asking prices across marketplaces, the landed cost to Canada, and a clear buying call with sources.">
-<meta name="theme-color" content="#14233A">
-<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2314233A'/%3E%3Cpath d='M16 16 L16 5' stroke='%23E6D9A8' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M16 16 L24 16' stroke='%23B8913F' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Vintage Intelligence: know if a vintage find is worth buying</title>
+<meta name="description" content="Photograph a vintage watch, garment, shoe or bag. See what it is, what a photo cannot confirm, live asking prices in five countries, and whether the seller's price is worth it.">
+<meta name="theme-color" content="#0F3D3E">
+<link rel="preload" href="/fonts/saira-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body>
 <a class="skip" href="#main"><span class="en">Skip to content</span><span class="zh">跳到正文</span></a>
 
 <header class="top">
-  <a class="mark" href="#top" aria-label="Vintage Intelligence">Vintage Intelligence</a>
+  <a class="mark" href="#top"><img src="/icon.svg" alt="" width="30" height="30">Vintage Intelligence</a>
   <a class="lang" href="/app/"><span class="en">Open the app</span><span class="zh">打开 App</span></a>
   <button class="lang" type="button" id="lang-toggle" aria-label="Switch language">
     <span class="en">中文</span><span class="zh">English</span>
@@ -25,56 +27,41 @@
   <section class="hero" id="top">
     <div class="hero-copy">
       <h1>
-        <span class="en">Know the watch, and what it really costs to bring home.</span>
-        <span class="zh">先看懂这块表，再算清楚带回家的真实成本。</span>
+        <span class="en">Take a photo. Know if it's worth buying.</span>
+        <span class="zh"><span class="ph">拍一张，</span><span class="ph">就知道该不该买</span></span>
       </h1>
       <p class="lede">
-        <span class="en">Photograph a watch: one photo is enough. You get what it is, the risks a photo can and cannot show, asking prices on eBay, and, once you enter the seller's price, a plain call on whether it is worth it. Every line says whether it was read from your photo, guessed by AI, or backed by a source. Supported vintage Rolex, Omega, Seiko and Grand Seiko references also get the landed cost to Canada. Clothing, shoes and bags work too: brand, label clues and asking prices across five countries.</span>
-        <span class="zh">给一块表拍一张照片，就能知道：这是什么表、照片能看出和看不出的风险、eBay 上的挂牌价；填上卖家报价，还会直接告诉你值不值。每一条都标明是照片里读到的、AI 推测的，还是有资料支持的。支持列表里的 Rolex、Omega、Seiko、Grand Seiko 经典型号，还能算带回加拿大的到手成本。衣服、鞋和包也能拍：读品牌、标签和年代线索，并对比五个国家的挂牌价。</span>
+        <span class="en">For vintage watches, clothing, shoes and bags. See what it is, what a photo can't confirm, and how the seller's price compares with live listings in five countries.</span>
+        <span class="zh">手表、衣服、鞋、包都能拍。告诉你这是什么、哪些地方照片看不出来，再拿卖家的报价和五个国家的在售价比一比。</span>
       </p>
-      <p class="cta-row"><a class="cta" href="/app/"><span class="en">Start: photograph a watch</span><span class="zh">开始：拍照识表</span></a></p>
+      <p class="cta-row"><a class="cta" href="/app/"><span class="en">Check an item</span><span class="zh">开始拍照</span></a></p>
       <p class="status">
-        <span class="en">In development. Used by the founder first, then a small group of testers.</span>
-        <span class="zh">开发中。先由创始人自用，再开放给少量测试用户。</span>
+        <span class="en">No account needed. Photos are not stored on the server.</span>
+        <span class="zh">不用注册，打开就能用。照片不会存到服务器。</span>
       </p>
     </div>
 
-    <figure class="dial-wrap">
-      <svg class="dial" viewBox="0 0 400 400" role="img" aria-labelledby="dial-title">
-        <title id="dial-title">A watch dial whose four quarters are the four calls: buy, negotiate, wait and avoid.</title>
-        <circle cx="200" cy="200" r="196" class="case"/>
-        <circle cx="200" cy="200" r="178" class="face"/>
-        <g class="track" id="track"></g>
-        <g class="lume">
-          <rect x="193" y="34" width="14" height="34" rx="3"/>
-          <circle cx="349" cy="200" r="9"/>
-          <circle cx="200" cy="349" r="9"/>
-          <circle cx="51" cy="200" r="9"/>
-        </g>
-        <g class="calls" font-family="Archivo Variable, sans-serif">
-          <text x="200" y="98" text-anchor="middle">BUY</text>
-          <text x="318" y="186" text-anchor="end">NEGOTIATE</text>
-          <text x="200" y="318" text-anchor="middle">WAIT</text>
-          <text x="82" y="186" text-anchor="start" class="avoid">AVOID</text>
-        </g>
-        <g class="hand">
-          <path d="M200 214 L200 70" class="hand-shaft"/>
-          <circle cx="200" cy="200" r="8" class="hub"/>
-        </g>
-      </svg>
+    <figure class="demo">
+      <div id="demo-meter"></div>
+      <div class="demo-body">
+        <p class="demo-call" aria-live="polite"><strong id="demo-call"></strong><output id="demo-out" for="demo-ask"></output></p>
+        <p class="demo-why" id="demo-why"></p>
+        <label for="demo-ask"><span class="en">Drag the seller's price</span><span class="zh">拖动卖家报价试试</span></label>
+        <input type="range" id="demo-ask" min="120" max="760" value="223" step="1">
+      </div>
       <figcaption>
-        <span class="en">Every report ends on a plain call, with the reasons it rests on and what is still unverified.</span>
-        <span class="zh">每份报告都给出一个明确结论，写明依据和还没核实的地方。</span>
+        <span class="en">A real check: a Vivienne Westwood VV292TQSL watch against 16 similar eBay listings on 19 December 2026. Asking prices, in Canadian dollars.</span>
+        <span class="zh">真实例子：Vivienne Westwood VV292TQSL 手表，对比 2026 年 12 月 19 日 eBay 上 16 条相近款挂牌。金额是加元挂牌价，不是成交价。</span>
       </figcaption>
     </figure>
   </section>
 
   <section class="steps" aria-labelledby="steps-h">
-    <h2 id="steps-h"><span class="en">How a check works</span><span class="zh">一次鉴定怎么走</span></h2>
+    <h2 id="steps-h"><span class="en">How a check works</span><span class="zh">从拍照到结论，走五步</span></h2>
     <ol class="track-list">
       <li>
         <h3><span class="en">Photograph</span><span class="zh">拍照</span></h3>
-        <p><span class="en">The app asks for the shots it needs: dial, caseback, lugs, clasp, and the serial between the lugs where there is one.</span><span class="zh">App 会告诉你要拍哪几张：表盘、底盖、表耳、表扣，有序列号的拍表耳之间。</span></p>
+        <p><span class="en">One photo is enough to start. If something is missing, the app tells you which part to photograph next.</span><span class="zh">一张就能开始。缺什么，App 会告诉你再补拍哪里：表盘、底盖、领标或洗标。</span></p>
       </li>
       <li>
         <h3><span class="en">Identify</span><span class="zh">识别</span></h3>
@@ -97,7 +84,7 @@
 
   <section class="example" aria-labelledby="ex-h">
     <div class="ex-intro">
-      <h2 id="ex-h"><span class="en">A worked example</span><span class="zh">一个实算例子</span></h2>
+      <h2 id="ex-h"><span class="en">What it costs to bring home</span><span class="zh">带回家到底花多少</span></h2>
       <p>
         <span class="en">A Swiss-made Rolex priced at ¥450,000 in a Tokyo shop, bought on a trip of more than 48 hours by someone living in Yukon. These figures come from the cost module as it runs today, at the ECB rate for 10 December 2026.</span>
         <span class="zh">东京店里标价 ¥450,000 的瑞士产 Rolex，住在育空的人出行 48 小时以上买回。以下数字由当前代码里的成本模块算出，汇率为 ECB 2026 年 12 月 10 日。</span>
@@ -108,7 +95,7 @@
       </p>
     </div>
 
-    <table class="receipt">
+    <div class="slip"><table class="receipt">
       <caption class="sr"><span class="en">Landed cost in Canadian dollars</span><span class="zh">到手成本（加元）</span></caption>
       <tbody>
         <tr><th scope="row"><span class="en">Shop price incl. Japanese consumption tax</span><span class="zh">店铺价（含日本消费税）</span></th><td>3,993.89</td></tr>
@@ -121,7 +108,7 @@
         <tr><th scope="row"><span class="en">Landed cost</span><span class="zh">到手成本</span></th><td>3,772.34</td></tr>
         <tr class="alt"><th scope="row"><span class="en">If origin is not accepted (5% MFN duty)</span><span class="zh">若原产地不被认可（5% 最惠国关税）</span></th><td>3,920.96</td></tr>
       </tfoot>
-    </table>
+    </table></div>
   </section>
 
   <section class="sources" aria-labelledby="src-h">
@@ -131,7 +118,7 @@
         <dt>eBay Browse API</dt>
         <dd><span class="en">Live asking prices in the US, UK, Germany, Australia and Canada.</span><span class="zh">美、英、德、澳、加五个站点的实时挂牌价。</span></dd>
         <dt>Rakuten Ichiba Item Search API</dt>
-        <dd><span class="en">Asking prices from Japanese shops.</span><span class="zh">日本店铺的挂牌价。</span></dd>
+        <dd><span class="en">Asking prices from Japanese shops. Planned, not connected yet.</span><span class="zh">日本店铺的挂牌价。计划接入，目前还没有。</span></dd>
         <dt><span class="en">European Central Bank reference rates</span><span class="zh">欧洲央行参考汇率</span></dt>
         <dd><span class="en">Daily currency conversion. Source: ECB statistics.</span><span class="zh">每日汇率换算。Source: ECB statistics。</span></dd>
         <dt><span class="en">Canada Border Services Agency and Japan's National Tax Agency</span><span class="zh">加拿大边境服务局、日本国税厅</span></dt>
@@ -169,28 +156,47 @@
   <p class="small"><span class="en">Not affiliated with Rolex, Omega, Seiko or Grand Seiko. Brand names identify the watches we cover.</span><span class="zh">与 Rolex、Omega、Seiko、Grand Seiko 无任何关联，品牌名仅用于说明覆盖的表款。</span></p>
 </footer>
 
+<script src="/meter.js"></script>
 <script>
 (function () {
   var root = document.documentElement;
   function set(l) {
     root.setAttribute('data-lang', l);
     root.setAttribute('lang', l === 'zh' ? 'zh-Hans' : 'en');
+    try { localStorage.setItem('vi.lang', l); } catch (e) {}
   }
-  var nav = (navigator.language || '').toLowerCase();
-  if (nav.indexOf('zh') === 0) set('zh');
+  var saved = null; try { saved = localStorage.getItem('vi.lang'); } catch (e) {}
+  if (saved ? saved === 'zh' : /^zh/i.test(navigator.language || '')) set('zh');
   document.getElementById('lang-toggle').addEventListener('click', function () {
-    set(root.getAttribute('data-lang') === 'zh' ? 'en' : 'zh');
+    set(root.getAttribute('data-lang') === 'zh' ? 'en' : 'zh'); demo();
   });
-  var g = document.getElementById('track'), ns = 'http://www.w3.org/2000/svg';
-  for (var i = 0; i < 60; i++) {
-    if (i % 15 === 0) continue;
-    var l = document.createElementNS(ns, 'line'), major = i % 5 === 0;
-    l.setAttribute('x1', 200); l.setAttribute('x2', 200);
-    l.setAttribute('y1', 26); l.setAttribute('y2', major ? 46 : 36);
-    l.setAttribute('class', major ? 'tick major' : 'tick');
-    l.setAttribute('transform', 'rotate(' + i * 6 + ' 200 200)');
-    g.appendChild(l);
+  // Demo: same tier rules as src/app/advice.ts for a high-confidence item under CAD 1,500.
+  var P25 = 341, MED = 403, P75 = 430;
+  var T = {
+    zh: {
+      low: ['值得考虑', '低于大多数挂牌。明显便宜也可能有原因，先查品相、走时和是否换过零件。'],
+      mid: ['价格合理', '落在大多数挂牌的价格范围内。'],
+      high: ['价格偏高', '高于大多数挂牌，可以议价或多看几家。']
+    },
+    en: {
+      low: ['Worth considering', 'Below most listings. There may be a reason, so check condition, timekeeping and replaced parts first.'],
+      mid: ['Fair price', 'Within the range most sellers ask.'],
+      high: ['On the high side', 'Above most listings. Negotiate, or look at a few more.']
+    }
+  };
+  var $ = function (id) { return document.getElementById(id); };
+  var meter = VIMeter.create($('demo-meter')), ask = $('demo-ask');
+  function demo() {
+    var l = root.getAttribute('data-lang') === 'zh' ? 'zh' : 'en', v = Number(ask.value);
+    var t = T[l][v < P25 ? 'low' : v <= P75 ? 'mid' : 'high'];
+    meter.set({ p25: P25, median: MED, p75: P75, ask: v, lang: l });
+    if ($('demo-call').textContent !== t[0]) $('demo-call').textContent = t[0];
+    $('demo-why').textContent = t[1];
+    $('demo-out').textContent = 'CAD ' + v;
+    ask.setAttribute('aria-valuetext', 'CAD ' + v + ', ' + t[0]);
   }
+  ask.addEventListener('input', demo);
+  requestAnimationFrame(function () { requestAnimationFrame(demo); });
 })();
 </script>
 </body>
