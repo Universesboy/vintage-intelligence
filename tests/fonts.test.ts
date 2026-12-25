@@ -4,10 +4,10 @@ import { headingChars } from '../scripts/heading-chars';
 
 describe('display font subset', () => {
   it('covers every heading character (else re-run scripts/subset-fonts.ts)', () => {
-    const have = new Set(readFileSync('site/fonts/vi-display-zh.txt', 'utf8'));
+    const have = new Set(readFileSync('site/fonts/vi-serif-zh.txt', 'utf8'));
     expect([...headingChars()].filter(c => !have.has(c))).toEqual([]);
   });
   it('stays under 150 KB', () => {
-    expect(statSync('site/fonts/vi-display-zh.woff2').size).toBeLessThan(150 * 1024);
+    expect(statSync('site/fonts/vi-serif-zh.woff2').size).toBeLessThan(150 * 1024);
   });
 });

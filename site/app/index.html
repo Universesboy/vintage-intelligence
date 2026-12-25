@@ -5,22 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>拍照看懂二手好物 · Vintage Intelligence</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#272625">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/app/app.css">
-<link rel="preload" href="/fonts/saira-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body class="app" data-state="idle">
 <header class="top">
-  <a class="mark" href="/"><img src="/icon.svg" alt="" width="30" height="30">Vintage Intelligence</a>
+  <a class="mark" href="/">Vintage Intelligence</a>
   <span class="beta">测试版</span>
+  <a class="lang" id="to-hist" href="#history" hidden>最近看过</a>
 </header>
 
 <main id="main" class="app-main">
   <section class="snap" aria-labelledby="snap-h">
+    <figure class="plate" id="plate">
+      <img id="plate-img" src="/img/watch-43.jpg" alt="" width="1040" height="780">
+      <figcaption class="credit" id="plate-cap">怀表，约 1790 年。大都会艺术博物馆藏</figcaption>
+    </figure>
+    <div class="shot" id="shot" hidden>
+      <img id="shot-img" alt="正在识别的照片">
+      <span class="beam" aria-hidden="true"></span>
+      </div>
     <div class="wrap">
     <h1 class="app-h1" id="snap-h"><span class="ph">拍一张，</span><span class="ph">就知道该不该买</span></h1>
 
@@ -32,34 +41,21 @@
         <label><input type="radio" name="kind" value="shoes"><span>鞋</span></label>
         <label><input type="radio" name="kind" value="bag"><span>包</span></label>
       </fieldset>
+      <p class="tip-line" id="kind-tip">拍正表盘，再加一张底盖更准。</p>
       <label class="shoot" id="shoot">
         <input type="file" accept="image/*" multiple id="pick" aria-describedby="kind-tip">
-        <span class="finder" aria-hidden="true">
-          <svg class="ghost-art" viewBox="0 0 240 180" id="ghost">
-            <g data-kind="watch"><path d="M96 48l6-40h36l6 40M96 132l6 40h36l6-40"/><circle cx="120" cy="90" r="48"/><circle cx="120" cy="90" r="39"/><path d="M168 84h7v12h-7M120 57v5M120 118v5M87 90h5M148 90h5M120 90V68M120 90l15 9"/><circle class="aim" cx="120" cy="90" r="62"/></g>
-            <g data-kind="clothes"><path d="M98 22L62 38 34 92l24 12 14-24v80h96V80l14 24 24-12-28-54-36-16c-6 14-38 14-44 0zM106 26c4 12 24 12 28 0M120 36v124"/><rect x="108" y="36" width="24" height="11"/><circle class="aim" cx="120" cy="40" r="24"/></g>
-            <g data-kind="shoes"><path d="M44 58c12 10 28 10 38-4l12 4c14 26 34 40 66 44 26 4 38 12 38 28v8H42V96c0-14-2-26 2-38zM42 122h156M96 66l-14 8M106 80l-14 9M118 92l-12 11"/><path d="M52 64c8 5 18 4 24-1"/><circle class="aim" cx="66" cy="66" r="24"/></g>
-            <g data-kind="bag"><path d="M52 72h136l12 86H40zM86 72V52c0-40 68-40 68 0v20M52 72c10 34 126 34 136 0"/><rect x="108" y="90" width="24" height="17"/><circle class="aim" cx="120" cy="98" r="25"/></g>
-          </svg>
-          <span class="tip-line" id="kind-tip">拍正表盘，再加一张底盖更准</span>
-        </span>
-        <span class="go shutter"><span class="lens" aria-hidden="true"></span>拍照或选照片</span>
+        <span class="go"><svg class="cam" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.500h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.600"/></svg>拍照或选照片</span>
       </label>
-      <p class="privacy" id="privacy">照片只用于这次识别，服务器不保存。结果只存在你这台手机上。</p>
+      <p class="privacy" id="privacy">照片只用于这次识别，服务器不保存。</p>
       <ol class="how" id="how" aria-label="怎么用">
-        <li><b>拍照</b><span>一张就够，最多 4 张</span></li>
-        <li><b>AI 识别</b><span>大约 15 到 30 秒</span></li>
-        <li><b>填报价</b><span>指针告诉你贵不贵</span></li>
+        <li><b>拍照</b><span>一张就够，最多 4 张。</span></li>
+        <li><b>AI 识别</b><span>大约 15 到 30 秒。</span></li>
+        <li><b>填卖家的报价</b><span>和在售价比一比，告诉你贵不贵。</span></li>
       </ol>
     </div>
 
-    <div class="finder shot" id="shot" hidden>
-      <img id="shot-img" alt="正在识别的照片">
-      <span class="beam" aria-hidden="true"></span>
-      <p class="readout" aria-hidden="true"><b id="secs">0</b> 秒</p>
-    </div>
-
     <div class="progress" id="progress" hidden role="status" aria-live="polite">
+      <p class="prog-h">正在识别 <span aria-hidden="true"><b id="secs">0</b> 秒</span></p>
       <ol class="steps-live" id="steps">
         <li data-step="0">压缩并上传照片</li>
         <li data-step="1">读取商品上的字样、标志和标签</li>
@@ -68,26 +64,24 @@
       <p class="slow" id="slow" hidden>比平时慢，还在分析。可以继续等，或取消后重试。</p>
       <button class="ghost" type="button" id="cancel">取消</button>
     </div>
-    <p class="err" id="id-err" role="alert" hidden></p>
-    <div class="thumbs" id="thumbs" hidden></div>
-    <button class="go alt" type="button" id="identify" hidden>重新识别</button>
+    <div id="photos">
+      <p class="err" id="id-err" role="alert" hidden></p>
+      <div class="thumbs" id="thumbs" hidden></div>
+      <button class="go alt" type="button" id="identify" hidden>重新识别</button>
+    </div>
     </div>
   </section>
 
   <article class="report" id="report" hidden aria-labelledby="id-head">
     <section class="answer" aria-label="结论">
+      <figure class="lead" id="lead" hidden><img id="id-thumb" alt="你拍的照片"></figure>
       <div class="wrap">
-      <div class="who">
-        <img id="id-thumb" alt="" width="84" height="84" hidden>
-        <div>
-          <h2 class="headline" id="id-head"></h2>
-          <p class="tags"><span class="badge" id="id-conf"></span><span class="pre" id="id-mode">照片初判</span></p>
-        </div>
-      </div>
+      <h2 class="headline" id="id-head"></h2>
+      <p class="tags"><span id="id-mode">照片初判</span><span class="badge" id="id-conf"></span></p>
 
-      <div class="gauge" id="gauge" hidden>
-        <div id="meter"></div>
-        <p class="gauge-note" id="gauge-note"></p>
+      <div class="advice" id="advice" hidden aria-live="polite">
+        <p class="tier" id="tier"></p>
+        <div class="reasons" id="tier-why"></div>
       </div>
       <form class="ask-price" id="ask" hidden novalidate>
         <label for="ask-amt" class="ask-lab">卖家要多少钱？</label>
@@ -101,19 +95,22 @@
           <button type="submit" id="ask-go">判断</button>
         </div>
       </form>
-      <div class="advice" id="advice" hidden aria-live="polite">
-        <p class="tier" id="tier"></p>
-        <ul class="reasons" id="tier-why"></ul>
+
+      <div class="gauge" id="gauge" hidden>
+        <p class="range"><span id="range-lab">市场要价</span><strong id="range"></strong></p>
+        <div id="axis"></div>
+        <p class="gauge-note" id="gauge-note"></p>
       </div>
       <button class="go" type="button" id="to-quote" hidden>算带回加拿大的到手成本</button>
       <p class="value" id="id-value"></p>
+      <div id="photos-slot"></div>
       </div>
     </section>
 
     <div class="wrap">
     <section class="sec" aria-labelledby="h-id">
-      <h3 id="h-id">识别结果</h3>
-      <p class="legend">每一条都标了依据：<span class="ev verified">有资料</span><span class="ev observed">照片里看到</span><span class="ev inferred">AI 推测</span><span class="ev unknown">无法确认</span></p>
+      <h3 id="h-id">鉴别记录</h3>
+      <p class="legend">点右边的依据，看每一条是怎么来的。</p>
       <ul class="findings" id="findings"></ul>
     </section>
 
@@ -124,7 +121,7 @@
     </section>
 
     <section class="sec" aria-labelledby="h-price">
-      <h3 id="h-price">市场价格</h3>
+      <h3 id="h-price">各国价格</h3>
       <div class="price" id="id-price"><p class="meta">还没有价格参考。</p></div>
     </section>
 
@@ -205,7 +202,7 @@
 
     <section class="cost">
       <h2 class="h2s">到手成本（加元）</h2>
-      <div class="slip"><table class="receipt" id="receipt"><tbody></tbody><tfoot></tfoot></table></div>
+      <table class="receipt" id="receipt"><tbody></tbody><tfoot></tfoot></table>
       <ul class="warn" id="warn"></ul>
     </section>
 
@@ -234,7 +231,7 @@
   <button type="button" id="new-check">再看一件</button>
 </nav>
 <div class="tip" id="tip" role="tooltip" hidden></div>
-<script src="/meter.js"></script>
+<script src="/price-axis.js"></script>
 <script src="/app/glossary.js"></script>
 <script src="/app/app.js"></script>
 </body>

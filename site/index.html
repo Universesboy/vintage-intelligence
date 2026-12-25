@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vintage Intelligence: know if a vintage find is worth buying</title>
 <meta name="description" content="Photograph a vintage watch, garment, shoe or bag. See what it is, what a photo cannot confirm, live asking prices in five countries, and whether the seller's price is worth it.">
-<meta name="theme-color" content="#272625">
-<link rel="preload" href="/fonts/saira-latin-wdth.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preload" href="/fonts/source-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -16,7 +16,7 @@
 <a class="skip" href="#main"><span class="en">Skip to content</span><span class="zh">跳到正文</span></a>
 
 <header class="top">
-  <a class="mark" href="#top"><img src="/icon.svg" alt="" width="30" height="30">Vintage Intelligence</a>
+  <a class="mark" href="#top">Vintage Intelligence</a>
   <a class="lang" href="/app/"><span class="en">Open the app</span><span class="zh">打开 App</span></a>
   <button class="lang" type="button" id="lang-toggle" aria-label="Switch language">
     <span class="en">中文</span><span class="zh">English</span>
@@ -41,22 +41,41 @@
       </p>
     </div>
 
-    <figure class="demo">
-      <div id="demo-meter"></div>
-      <div class="demo-body">
-        <p class="demo-call" aria-live="polite"><strong id="demo-call"></strong><output id="demo-out" for="demo-ask"></output></p>
-        <p class="demo-why" id="demo-why"></p>
-        <label for="demo-ask"><span class="en">Drag the seller's price</span><span class="zh">拖动卖家报价试试</span></label>
-        <input type="range" id="demo-ask" min="120" max="760" value="223" step="1">
-      </div>
-      <figcaption>
-        <span class="en">A real check: a Vivienne Westwood VV292TQSL watch against 16 similar eBay listings on 19 December 2026. Asking prices, in Canadian dollars.</span>
-        <span class="zh">真实例子：Vivienne Westwood VV292TQSL 手表，对比 2026 年 12 月 19 日 eBay 上 16 条相近款挂牌。金额是加元挂牌价，不是成交价。</span>
-      </figcaption>
+    <figure class="hero-photo">
+      <img src="/img/watch.jpg" alt="" width="1200" height="1200" fetchpriority="high">
+      <figcaption class="credit"><span class="en">Watch, about 1790. The Metropolitan Museum of Art, public domain.</span><span class="zh">怀表，约 1790 年。大都会艺术博物馆藏，公有领域图片。</span></figcaption>
     </figure>
   </section>
 
-  <section class="steps" aria-labelledby="steps-h">
+  <section class="lot" aria-labelledby="lot-h">
+    <div class="lot-photo"><img src="/img/vv292.jpg" width="332" height="403" loading="lazy" alt=""></div>
+    <div>
+      <h2 id="lot-h">Vivienne Westwood</h2>
+      <p class="lot-ref"><span class="en">VV292TQSL, a real check</span><span class="zh">VV292TQSL 时装表，真实例子</span></p>
+      <p class="lot-call" id="demo-call" aria-live="polite"></p>
+      <p class="lot-why" id="demo-why"></p>
+      <div id="demo-axis"></div>
+      <label for="demo-ask"><span><span class="en">Drag the seller's price</span><span class="zh">拖动卖家报价试试</span></span><output id="demo-out" for="demo-ask"></output></label>
+      <input type="range" id="demo-ask" min="120" max="720" value="222" step="1">
+      <p class="credit">
+        <span class="en">Each dot is one of the 5 similar eBay listings found on 24 December 2026. The shaded band is the middle half of asking prices. Asking prices in Canadian dollars, not sale prices.</span>
+        <span class="zh">每个圆点是一条挂牌，共 5 条相近款，2026 年 12 月 24 日查自 eBay。浅绿色是中间一半的要价。金额是加元要价，不是成交价。</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="what" aria-labelledby="what-h">
+    <h2 id="what-h"><span class="en">What to photograph</span><span class="zh">能查什么，拍哪里</span></h2>
+    <ul class="plates">
+      <li><img src="/img/watch-43.jpg" width="1040" height="780" loading="lazy" alt=""><h3><span class="en">Watches</span><span class="zh">手表</span></h3><p><span class="en">The dial, then the case back.</span><span class="zh">先拍表盘，再拍底盖。</span></p></li>
+      <li><img src="/img/coat-43.jpg" width="1040" height="780" loading="lazy" alt=""><h3><span class="en">Clothing</span><span class="zh">衣服</span></h3><p><span class="en">The neck label, then the care label.</span><span class="zh">先拍领标，再拍洗标。</span></p></li>
+      <li><img src="/img/shoes-43.jpg" width="1040" height="780" loading="lazy" alt=""><h3><span class="en">Shoes</span><span class="zh">鞋</span></h3><p><span class="en">The tongue label, then the side.</span><span class="zh">先拍鞋舌标签，再拍侧面。</span></p></li>
+      <li><img src="/img/bag-43.jpg" width="700" height="525" loading="lazy" alt=""><h3><span class="en">Bags</span><span class="zh">包</span></h3><p><span class="en">The logo and hardware, then the inner label.</span><span class="zh">先拍标志和五金，再拍内标。</span></p></li>
+    </ul>
+    <p class="credit"><span class="en">Pictures: watch about 1790, coat 1895–1905, shoes 1740–79, purse 1820. The Metropolitan Museum of Art, public domain. They illustrate the categories and are not items checked by the app.</span><span class="zh">配图：约 1790 年怀表、1895–1905 年大衣、1740–79 年皮鞋、1820 年手袋，大都会艺术博物馆藏，公有领域图片。仅作类别示意，不是查过的商品。</span></p>
+  </section>
+
+  <section class="steps rule" aria-labelledby="steps-h">
     <h2 id="steps-h"><span class="en">How a check works</span><span class="zh">从拍照到结论，走五步</span></h2>
     <ol class="track-list">
       <li>
@@ -82,7 +101,7 @@
     </ol>
   </section>
 
-  <section class="example" aria-labelledby="ex-h">
+  <section class="example rule" aria-labelledby="ex-h">
     <div class="ex-intro">
       <h2 id="ex-h"><span class="en">What it costs to bring home</span><span class="zh">带回家到底花多少</span></h2>
       <p>
@@ -95,7 +114,7 @@
       </p>
     </div>
 
-    <div class="slip"><table class="receipt">
+    <div><table class="receipt">
       <caption class="sr"><span class="en">Landed cost in Canadian dollars</span><span class="zh">到手成本（加元）</span></caption>
       <tbody>
         <tr><th scope="row"><span class="en">Shop price incl. Japanese consumption tax</span><span class="zh">店铺价（含日本消费税）</span></th><td>3,993.89</td></tr>
@@ -111,7 +130,7 @@
     </table></div>
   </section>
 
-  <section class="sources" aria-labelledby="src-h">
+  <section class="sources rule" aria-labelledby="src-h">
     <h2 id="src-h"><span class="en">Where the numbers come from</span><span class="zh">数字从哪里来</span></h2>
     <div class="src-grid">
       <dl>
@@ -135,7 +154,7 @@
     </div>
   </section>
 
-  <section class="contact" aria-labelledby="contact-h">
+  <section class="contact rule" aria-labelledby="contact-h">
     <h2 id="contact-h"><span class="en">Want to test it?</span><span class="zh">想参与测试？</span></h2>
     <p>
       <span class="en">Testing opens to a small group of collectors in Canada first. A sign-up address will be posted on this page when places open.</span>
@@ -151,12 +170,12 @@
   </div>
   <div>
     <h2><span class="en">Privacy</span><span class="zh">隐私</span></h2>
-    <p><span class="en">This page sets no cookies and loads no analytics or third-party scripts. Its font is served from this site.</span><span class="zh">本页不设置 Cookie，不加载统计或第三方脚本，字体也由本站提供。</span></p>
+    <p><span class="en">This page sets no cookies and loads no analytics or third-party scripts. Fonts and pictures are served from this site.</span><span class="zh">本页不设置 Cookie，不加载统计或第三方脚本，字体和图片也由本站提供。</span></p>
   </div>
   <p class="small"><span class="en">Not affiliated with Rolex, Omega, Seiko or Grand Seiko. Brand names identify the watches we cover.</span><span class="zh">与 Rolex、Omega、Seiko、Grand Seiko 无任何关联，品牌名仅用于说明覆盖的表款。</span></p>
 </footer>
 
-<script src="/meter.js"></script>
+<script src="/price-axis.js"></script>
 <script>
 (function () {
   var root = document.documentElement;
@@ -171,7 +190,7 @@
     set(root.getAttribute('data-lang') === 'zh' ? 'en' : 'zh'); demo();
   });
   // Demo: same tier rules as src/app/advice.ts for a high-confidence item under CAD 1,500.
-  var P25 = 341, MED = 403, P75 = 430;
+  var P25 = 267, MED = 302, P75 = 385, DOTS = [183, 267, 302, 385, 660];
   var T = {
     zh: {
       low: ['值得考虑', '低于大多数挂牌。明显便宜也可能有原因，先查品相、走时和是否换过零件。'],
@@ -185,18 +204,18 @@
     }
   };
   var $ = function (id) { return document.getElementById(id); };
-  var meter = VIMeter.create($('demo-meter')), ask = $('demo-ask');
+  var axis = VIAxis.create($('demo-axis')), ask = $('demo-ask');
   function demo() {
     var l = root.getAttribute('data-lang') === 'zh' ? 'zh' : 'en', v = Number(ask.value);
     var t = T[l][v < P25 ? 'low' : v <= P75 ? 'mid' : 'high'];
-    meter.set({ p25: P25, median: MED, p75: P75, ask: v, lang: l });
+    axis.set({ p25: P25, median: MED, p75: P75, dots: DOTS, ask: v, lang: l });
     if ($('demo-call').textContent !== t[0]) $('demo-call').textContent = t[0];
     $('demo-why').textContent = t[1];
     $('demo-out').textContent = 'CAD ' + v;
     ask.setAttribute('aria-valuetext', 'CAD ' + v + ', ' + t[0]);
   }
   ask.addEventListener('input', demo);
-  requestAnimationFrame(function () { requestAnimationFrame(demo); });
+  demo();
 })();
 </script>
 </body>
